@@ -120,6 +120,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 .lockb.on{background:var(--dark);color:var(--y);border-color:var(--dark)}
 .calb{position:relative;display:inline-grid;place-items:center;width:38px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);vertical-align:middle;cursor:pointer;overflow:hidden}
 .calb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;border:0;cursor:pointer}
+.drag{flex:0 0 auto;align-self:stretch;display:grid;place-items:center;padding:0 6px;margin-inline-start:-6px;font-size:22px;line-height:1;color:var(--mut);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.row.dragging{position:relative;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.18);border-color:var(--ink)}.row.dragging .drag{cursor:grabbing;color:var(--ink)}body.dragging{user-select:none;-webkit-user-select:none}
 .row.hid .who,.row.hid .qty{opacity:.45}.row.hid .qty input{background:var(--bg)}.row.hid .link{color:var(--ink);font-weight:700}
 .locked .row,.locked .quick{opacity:.55;pointer-events:none}
 .ftag.own{background:var(--dark);color:#f3f1ea}
@@ -192,7 +193,7 @@ const dLabel=s=>pd(s).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',m
 const dShort=s=>pd(s).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const FP=(...p)=>new FieldPath(...p);
-const APPV='23';
+const APPV='24';
 const OTHER='0';
 const toEmail=s=>{s=s.trim().toLowerCase();return s.includes('@')?s:s+'@example.com'};
 let TODAY=ds(new Date());
@@ -437,11 +438,11 @@ function vProd(){
   const day=dayProd(U.day,sid),ts=typesOf(sid).filter(t=>t.active!==false||day[t.id]);
   let inc=0;for(const k in day)inc+=day[k][0]*day[k][1];
   if(ts.length){
-    h+=`<div class="quick"><button class="pri" data-a="pcopy">כמו ביום הקודם<small>אותן כמויות תבניות כמו בפעם האחרונה</small></button></div><p class="note">אחרי זה אפשר לתקן כל סוג שיצא אחרת.</p>`;
+    h+=`<div class="quick"><button class="pri" data-a="pcopy">כמו ביום הקודם<small>אותן כמויות תבניות כמו בפעם האחרונה</small></button></div><p class="note">אחרי זה אפשר לתקן כל סוג שיצא אחרת. לשינוי הסדר: לחץ על ⋮⋮ וגרור למעלה או למטה.</p>`;
     h+=`<div class="sumline"><span>הכנסה מהמפעל היום: <b>${money(inc)}</b></span></div><div class="list">`;
     h+=ts.map(t=>{const e=day[t.id],q=e?e[0]:0,pr=e?e[1]:t.price;
       const hid=!!t.hidden&&!q;
-      return `<div class="row${q?' on':''}${hid?' hid':''}"><div class="who"><b>${esc(t.name)}</b><small>${rmoney(pr)} לתבנית${q?' · '+money(q*pr):''}${t.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}${hid?' <span class="ftag gone">מוסתר</span>':''}</small></div><div class="inline"><label class="qty"><input type="number" inputmode="decimal" min="0" step="any" data-qty="${esc(t.id)}" value="${q||''}" placeholder="0" aria-label="כמות ${esc(t.name)}"${hid?' disabled':''}><span>תבניות</span></label>${t.active===false?'':`<button class="link" data-a="thide" data-id="${esc(t.id)}">${t.hidden?'הצג':'הסתר'}</button>`}</div></div>`}).join('');
+      return `<div class="row${q?' on':''}${hid?' hid':''}" data-tid="${esc(t.id)}">${t.active===false?'':`<span class="drag" data-drag="${esc(t.id)}" title="גרור כדי לשנות את הסדר" aria-hidden="true">⋮⋮</span>`}<div class="who"><b>${esc(t.name)}</b><small>${rmoney(pr)} לתבנית${q?' · '+money(q*pr):''}${t.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}${hid?' <span class="ftag gone">מוסתר</span>':''}</small></div><div class="inline"><label class="qty"><input type="number" inputmode="decimal" min="0" step="any" data-qty="${esc(t.id)}" value="${q||''}" placeholder="0" aria-label="כמות ${esc(t.name)}"${hid?' disabled':''}><span>תבניות</span></label>${t.active===false?'':`<button class="link" data-a="thide" data-id="${esc(t.id)}">${t.hidden?'הצג':'הסתר'}</button>`}</div></div>`}).join('');
     h+=`</div>`;
   }else{
     h+=`<div class="card"><p style="margin:0">כדי לרשום יציקות, הוסף קודם את סוגי הבטון ואת המחיר שהמפעל משלם על כל תבנית.</p></div>`;
@@ -517,7 +518,54 @@ function vMonth(){
   $('#v-month').innerHTML=h;
 }
 
-let renderPending=false,renOther=false;
+let renderPending=false,renOther=false,DRAG=null;
+// drag a product row by its ⋮⋮ handle to change the order (works with mouse and touch)
+function dragStart(e,hd){
+  const row=hd.closest('.row'),list=row&&row.parentElement;if(!row||!list)return;
+  e.preventDefault();hd.setPointerCapture&&hd.setPointerCapture(e.pointerId);
+  DRAG={row,list,hd,pid:e.pointerId,y:e.clientY,startY:e.clientY+scrollY,moved:false,raf:0};
+  row.classList.add('dragging');document.body.classList.add('dragging');
+}
+function dragAt(y){
+  const D=DRAG;if(!D)return;
+  const py=y+scrollY;D.y=y;
+  if(Math.abs(py-D.startY)>4)D.moved=true;
+  for(;;){
+    const prev=D.row.previousElementSibling,next=D.row.nextElementSibling,cur=py-D.startY;
+    const mid=el=>{const r=el.getBoundingClientRect();return r.top+scrollY+r.height/2};
+    const t0=D.row.offsetTop;
+    if(prev&&cur<0&&py<mid(prev))D.list.insertBefore(D.row,prev);
+    else if(next&&cur>0&&py>mid(next))D.list.insertBefore(next,D.row);
+    else break;
+    D.startY+=D.row.offsetTop-t0;
+  }
+  D.row.style.transform=`translateY(${py-D.startY}px)`;
+}
+function dragScroll(){
+  const D=DRAG;if(!D)return;D.raf=0;
+  const edge=70,v=D.y<edge?-(edge-D.y)/4:D.y>innerHeight-edge?(D.y-innerHeight+edge)/4:0;
+  if(v){scrollBy(0,v);dragAt(D.y);D.raf=requestAnimationFrame(dragScroll)}
+}
+function dragEnd(){
+  const D=DRAG;if(!D)return;DRAG=null;
+  if(D.raf)cancelAnimationFrame(D.raf);
+  D.row.style.transform='';D.row.classList.remove('dragging');document.body.classList.remove('dragging');
+  if(D.moved&&META&&META.types){
+    const ids=[...D.list.querySelectorAll('[data-drag]')].map(x=>x.dataset.drag);
+    const sid=(META.types[ids[0]]||{}).site;
+    // the rest of this place's products (removed ones) keep their place after the visible ones
+    const order=[...ids,...typesOf(sid).map(t=>t.id).filter(id=>!ids.includes(id))];
+    const pairs=[];
+    order.forEach((id,i)=>{const t=META.types[id];if(t&&t.o!==i){pairs.push(FP('types',id,'o'),i);t.o=i}});
+    if(pairs.length)updMeta(...pairs);
+  }
+  render();
+}
+document.addEventListener('pointerdown',e=>{const hd=e.target.closest&&e.target.closest('[data-drag]');if(hd&&!DRAG&&(e.button===0||e.pointerType!=='mouse'))dragStart(e,hd)});
+document.addEventListener('pointermove',e=>{if(!DRAG||e.pointerId!==DRAG.pid)return;e.preventDefault();dragAt(e.clientY);if(!DRAG.raf)DRAG.raf=requestAnimationFrame(dragScroll)},{passive:false});
+document.addEventListener('pointerup',e=>{if(DRAG&&e.pointerId===DRAG.pid)dragEnd()});
+document.addEventListener('pointercancel',e=>{if(DRAG&&e.pointerId===DRAG.pid)dragEnd()});
+document.addEventListener('touchmove',e=>{if(DRAG)e.preventDefault()},{passive:false});
 const typingIn=()=>{const ae=document.activeElement;return !!(ae&&ae.matches&&ae.matches('main input:not([type=file]):not([data-pickday]), main select, main textarea')&&!ae.closest('#fLogin'))};
 document.addEventListener('focusout',()=>setTimeout(()=>{if(renderPending&&!typingIn())render()},60));
 function checkDay(){
@@ -531,7 +579,7 @@ function checkDay(){
 }
 function render(){
   checkDay();
-  if(typingIn()){renderPending=true;return}
+  if(typingIn()||DRAG){renderPending=true;return}
   renderPending=false;
 
   $('#hsub').textContent=dLabel(TODAY);
