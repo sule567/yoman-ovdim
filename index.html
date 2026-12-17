@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1c1f">
+<title>יומן עובדים</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="יומן עובדים">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#141518);--card:light-dark(#fff,#202227);--ink:light-dark(#1b1c1f,#f1efe9);--mut:light-dark(#66655f,#a8a69f);--line:light-dark(#d6d3cc,#363840);--y:#ffc400;--dark:#1b1c1f;--red:light-dark(#b72a17,#ff7d66);--grn:light-dark(#1d7a3a,#5fd38a);--sel:light-dark(#1b1c1f,#ffc400);--selt:light-dark(#ffc400,#1b1c1f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Assistant,sans-serif;line-height:1.1;margin:0;font-weight:700}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;width:100%}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.pri{background:var(--y);color:#1b1c1f;border-color:var(--y)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mut{color:var(--mut)}small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+
+header{background:var(--dark);color:#f3f1ea;padding-top:env(safe-area-inset-top)}
+.hd{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;padding-top:22px;padding-bottom:18px}
+.hd h1{font-size:clamp(32px,7vw,46px)}
+.hd p{margin:6px 0 0;color:#bdbab2}
+.hd .hi{margin:0 0 6px;color:var(--y);font:700 clamp(20px,4.5vw,26px)/1.2 Rubik,Assistant,sans-serif}
+.kpis{display:flex;gap:22px;flex-wrap:wrap}
+.kpi small{display:block;color:#bdbab2}.kpi b{font:700 clamp(26px,5.5vw,36px)/1 Rubik,sans-serif;color:var(--y)}
+.kpi.p b{color:#f3f1ea}
+.stripe{height:12px;background:repeating-linear-gradient(-45deg,var(--y) 0 16px,var(--dark) 16px 32px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding-top:8px;padding-bottom:8px}
+nav button{border:0;background:transparent;padding:0 2px;font-size:14px}
+nav button[aria-current=true]{background:var(--sel);color:var(--selt)}
+.st{font-size:14px;color:var(--mut);min-height:22px;padding-top:6px}
+
+main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+section{display:grid;gap:14px;padding-top:6px}
+.navrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.navrow .lbl{text-align:center}.navrow .lbl b{display:block;font:700 20px/1.2 Rubik,sans-serif}
+.link{border:0;background:none;text-decoration:underline;color:var(--mut);min-height:32px;padding:0 4px;font-size:15px}
+.today-tag,.we-tag{display:inline-block;border-radius:6px;padding:0 8px;font-size:14px;font-weight:700;margin-top:4px}
+.today-tag{background:var(--y);color:#1b1c1f}
+.we-tag{background:var(--dark);color:#f3f1ea}
+.sites{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sites button[aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.sitelbl{font:700 22px/1.2 Rubik,sans-serif}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.quick button{min-height:64px;display:grid;align-content:center;gap:2px;font-size:18px;font-family:Rubik,Assistant,sans-serif}
+.quick small{font:400 14px Assistant,sans-serif;opacity:.8}
+.sumline{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
+.sumline b{font-family:Rubik,sans-serif}
+.list{display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.who{display:grid;flex:1 1 140px}.who b{font-size:18px}.who small{color:var(--mut)}
+.seg{display:grid;grid-template-columns:52px 60px 96px;gap:4px;align-items:center}
+.seg button{padding:0;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.seg button[data-v="0"][aria-pressed=true]{background:transparent;color:var(--mut);border-color:var(--line)}
+.hrs{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:14px}
+.hrs input{padding:0 6px;text-align:center;font-weight:700}
+.qty{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:14px;flex:0 0 auto}
+.qty input{width:110px;text-align:center;font-weight:700}
+.row.on{border-color:var(--sel);box-shadow:inset -5px 0 0 var(--y)}
+.empty{text-align:center;padding:28px 16px}
+.empty p{margin:0 0 12px}
+form.card{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+form.card h2{grid-column:1/-1;font-size:22px}
+label{display:grid;gap:4px;font-size:15px;color:var(--mut)}
+label input,label select{color:var(--ink)}
+.rate{flex:0 1 130px}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.danger{color:var(--red)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details .row{background:var(--bg)}
+.note{font-size:14px;color:var(--mut);margin:0}
+.total{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;background:var(--dark);color:#f3f1ea;border-radius:14px;padding:16px 18px}
+.total b{font:700 clamp(32px,7vw,44px)/1 Rubik,sans-serif;color:var(--y)}
+.pl{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pl h3{font-size:22px}
+.plg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.plg div{display:grid;gap:2px}
+.plg small{color:var(--mut)}
+.plg b{font:700 clamp(20px,5vw,30px)/1.1 Rubik,sans-serif}
+.plg .net b{color:var(--grn)}.plg .net.neg b{color:var(--red)}
+h3.sec{font-size:20px;margin-top:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pl table{border:0;border-radius:0}
+th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-bottom:0}
+td.pay{font-weight:700}
+.days{margin:0;padding:0 0 10px;list-style:none;display:grid;gap:2px;font-size:15px}
+textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
+.login{max-width:440px;margin:24px auto 0}
+.login form.card{grid-template-columns:1fr}
+.err{color:var(--red);font-weight:600}
+.fm{display:grid;gap:10px}
+.fm button.w{min-height:72px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:700 20px/1.2 Rubik,Assistant,sans-serif;text-align:start}
+.fm button.w span{font:600 16px Assistant,sans-serif;color:var(--mut)}
+.fm button.w[aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.fm button.w[aria-pressed=true] span{color:inherit}
+.ftag{display:inline-block;background:var(--y);color:#1b1c1f;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
+.ftag.gone{background:var(--line);color:var(--ink)}
+.grp{margin-top:8px}.grp h3.sec{margin:0}
+.lockb{min-height:34px;width:38px;padding:0;border-radius:8px;vertical-align:middle;display:inline-grid;place-items:center;color:var(--mut)}
+.lockb.on{background:var(--dark);color:var(--y);border-color:var(--dark)}
+.calb{position:relative;display:inline-grid;place-items:center;width:38px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);vertical-align:middle;cursor:pointer;overflow:hidden}
+.calb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;border:0;cursor:pointer}
+.row.hid .who,.row.hid .qty{opacity:.45}.row.hid .qty input{background:var(--bg)}.row.hid .link{color:var(--ink);font-weight:700}
+.locked .row,.locked .quick{opacity:.55;pointer-events:none}
+.ftag.own{background:var(--dark);color:#f3f1ea}
+.row.off{opacity:.6}
+.banner{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--y);border-radius:12px;padding:10px 14px;font-size:15px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="wrap hd">
+<div><p class="hi" id="hello">שלום</p><h1>יומן עובדים</h1><p id="hsub"></p></div>
+<div class="kpis" id="kpis" hidden>
+<div class="kpi"><small>לתשלום לעובדים החודש</small><b id="hk">₪0</b></div>
+<div class="kpi p" id="hpw"><small>רווח נקי החודש</small><b id="hp">₪0</b></div>
+</div>
+</div>
+<div class="stripe"></div>
+</header>
+<nav id="nav" hidden><div class="wrap" id="tabs">
+<button data-a="tab" data-t="today">נוכחות</button>
+<button data-a="tab" data-t="prod">ייצור</button>
+<button data-a="tab" data-t="workers">עובדים</button>
+<button data-a="tab" data-t="adv">מקדמות</button>
+<button data-a="tab" data-t="month">סיכום</button>
+<button data-a="tab" data-t="mgr">מנהל</button>
+</div></nav>
+<main class="wrap">
+<div class="st" id="st" role="status">טוען…</div>
+<section id="v-login" class="login" hidden>
+<form class="card" id="fLogin">
+<h2>כניסה</h2>
+<label>שם משתמש או אימייל<input name="e" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required dir="ltr"></label>
+<label>סיסמה<input name="p" type="password" autocomplete="current-password" required dir="ltr"></label>
+<button class="pri">כניסה</button>
+<p class="note" id="lmsg"></p>
+<button type="button" class="link" data-a="reset">שכחתי סיסמה</button>
+</form>
+</section>
+<section id="v-setup" hidden></section>
+<section id="v-foreman" hidden></section>
+<section id="v-today" hidden></section>
+<section id="v-prod" hidden></section>
+<section id="v-workers" hidden></section>
+<section id="v-adv" hidden></section>
+<section id="v-month" hidden></section>
+<section id="v-mgr" hidden></section>
+<section id="v-denied" class="login" hidden></section>
+<input type="file" id="impFile" accept=".json,application/json" hidden>
+</main>
+
+<script type="module">
+import {firebaseConfig,allowedNote,names,foremen,owners,superAdmin} from './firebase-config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDocs,onSnapshot,writeBatch,FieldPath,deleteField,setDoc,query,where,documentId} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]||1)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const addM=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ds(d).slice(0,7)};
+const money=n=>{const s='₪'+Math.round(Math.abs(n)).toLocaleString('he-IL');return n<=-0.5?'⁦-'+s+'⁩':s};
+const rmoney=n=>'₪'+(Math.round(n*100)/100).toLocaleString('he-IL');
+const dd=n=>String(Math.round(n*100)/100);
+const mLabel=m=>pd(m+'-01').toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+const dLabel=s=>pd(s).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+const dShort=s=>pd(s).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const FP=(...p)=>new FieldPath(...p);
+const APPV='23';
+const OTHER='0';
+const toEmail=s=>{s=s.trim().toLowerCase();return s.includes('@')?s:s+'@example.com'};
+let TODAY=ds(new Date());
+const stat=t=>{$('#st').textContent=t};
+let warnT=0,warnUntil=0;const warn=(t,ms=6000)=>{const el=$('#st');el.innerHTML='<span class="err">'+esc(t)+'</span>';warnUntil=Date.now()+ms;clearTimeout(warnT);warnT=setTimeout(()=>{warnUntil=0;syncStat()},ms)};
+
+if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){
+  stat('');$('#v-login').hidden=false;
+  $('#v-login').innerHTML='<div class="card"><h2>צריך להגדיר את Firebase</h2><p class="note">יש להדביק את פרטי הפרויקט בקובץ firebase-config.js.</p></div>';
+  throw new Error('missing config');
+}
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+
+let META=null,user=null,unMeta=null,pend='',pending=false,typesOpen=false,unFChk=null,FCHK=null;
+// places that can have a foreman: Ackerstein (first site) and the "other place"
+const PL=[{coll:'checkins',roster:'main',role:'foreman'},{coll:'checkins_o',roster:'other',role:'foreman_o'}];
+const CHKS={checkins:{},checkins_o:{}},ROSTERS={main:undefined,other:undefined},unChks={},unRosters={};
+let ROLE=null,ME=null,USERS=null,unMe=null,unUsers=null,bootDone=false;
+const OWNERS=(owners||[]).map(x=>x.toLowerCase());
+const myEmail=()=>((user&&user.email)||'').toLowerCase();
+const isOwnerEm=em=>OWNERS.includes((em||'').toLowerCase());
+const isForeman=()=>!!user&&(ROLE==='foreman'||ROLE==='foreman_o');
+const myPlace=()=>PL.find(p=>p.role===ROLE)||null;
+const isAdmin=()=>!!user&&ROLE==='admin';
+const isSuper=()=>isAdmin()&&!!superAdmin&&myEmail()===String(superAdmin).toLowerCase();
+const unameOf=em=>em.endsWith('@example.com')?em.slice(0,-12):em;
+const M={},subs={};
+const U={tab:'today',day:TODAY,month:TODAY.slice(0,7),site:''};
+try{const u=JSON.parse(localStorage.getItem('wlog-ui')||'{}');if(u.site)U.site=u.site;if(u.on===TODAY){if(u.day)U.day=u.day;if(u.month)U.month=u.month}}catch(e){}
+const TABS=['today','prod','workers','adv','month','mgr'];
+const h0=location.hash.slice(1);if(TABS.includes(h0))U.tab=h0;
+const keepU=()=>{try{localStorage.setItem('wlog-ui',JSON.stringify({on:TODAY,day:U.day,month:U.month,site:U.site}))}catch(e){}};
+
+/* ---------- data helpers ---------- */
+const byO=(a,b)=>(a.o||0)-(b.o||0);
+const workersArr=()=>META?Object.entries(META.workers||{}).map(([id,w])=>({id,...w})).sort(byO):[];
+const W=id=>{const w=META&&META.workers&&META.workers[id];return w?{id,...w}:null};
+const active=()=>workersArr().filter(w=>w.active!==false);
+const sitesAll=()=>META?Object.entries(META.sites||{}).map(([id,s])=>({id,...s})).sort(byO):[];
+const sites=()=>sitesAll().filter(s=>s.active!==false);
+const SI=id=>{const s=META&&META.sites&&META.sites[id];return s?{id,...s}:null};
+const otherName=()=>(META&&typeof META.otherName==='string'&&META.otherName.trim())||'מקום אחר';
+const siteName=id=>{const s=SI(id);return s?s.name:otherName()};
+const plSite=p=>p.role==='foreman'?(sites()[0]?sites()[0].id:null):OTHER;
+const plName=p=>p.role==='foreman'?((sites()[0]&&sites()[0].name)||'אקרשטיין'):otherName();
+const gOfW=w=>{const s=wsite(w);return sites().some(x=>x.id===s)?s:OTHER};
+const plOfSite=s=>PL.find(p=>plSite(p)===String(s))||null;
+const isF=x=>x===true||typeof x==='number';
+const placeOfEntry=(e,w)=>{if(e&&e[2]!==undefined&&e[2]!==null){const s=String(e[2]);return sites().some(x=>x.id===s)?s:OTHER}return gOfW(w)};
+const isLocked=m=>!!(M[m]&&M[m].locked);
+function curSite(){const a=sites();if(!a.find(s=>s.id===U.site))U.site=a.length?a[0].id:'';return U.site}
+const typesAll=()=>META?Object.entries(META.types||{}).map(([id,t])=>({id,...t})).sort(byO):[];
+const typesOf=sid=>typesAll().filter(t=>t.site===sid);
+const TY=id=>{const t=META&&META.types&&META.types[id];return t?{id,...t}:null};
+const defH=()=>META&&META.defH>0?META.defH:9;
+const wsite=w=>{if(!w)return OTHER;if(w.site===undefined||w.site===null){const f=sites()[0];return f?f.id:OTHER}return String(w.site)};
+const placeOpts=sel=>sites().map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('')+`<option value="${OTHER}"${sel===OTHER?' selected':''}>${esc(otherName())}</option>`;
+const dayAtt=d=>{const m=M[d.slice(0,7)];return (m&&m.att&&m.att[d])||{}};
+const dayProd=(d,sid)=>{const m=M[d.slice(0,7)];return (m&&m.prod&&m.prod[d]&&m.prod[d][sid])||{}};
+
+/* ---------- sync ---------- */
+const PW={};const setPend=(k,s)=>{if(s.metadata.hasPendingWrites)PW[k]=1;else delete PW[k];pending=Object.keys(PW).length>0;syncStat()};
+function syncStat(){if(Date.now()<warnUntil)return;stat(!navigator.onLine?(pending?'אין חיבור – השינויים יישמרו כשיחזור האינטרנט':'אין חיבור לאינטרנט'):(pending?'שומר…':'מסונכרן'))}
+addEventListener('online',syncStat);addEventListener('offline',syncStat);
+function onWErr(e){warn(e&&e.code==='permission-denied'?'השינוי לא נשמר – אין הרשאה (אולי החודש נעול או שהיום כבר עבר).':'השינוי לא נשמר – שגיאה: '+(e&&e.code||e),15000)}
+function onErr(e){stat(e&&e.code==='permission-denied'?'לחשבון הזה אין הרשאה לנתונים. '+(allowedNote||''):'שגיאה: '+(e&&e.code||e))}
+const SO={includeMetadataChanges:true};
+function sub(m){
+  if(subs[m])return;
+  subs[m]=onSnapshot(doc(db,'months',m),SO,s=>{M[m]=s.data()||{};setPend('m'+m,s);render()},onErr);
+}
+function need(){for(const m of new Set([TODAY.slice(0,7),U.day.slice(0,7),addM(U.day.slice(0,7),-1),U.month]))sub(m)}
+function upd(path,...pairs){
+  const ref=doc(db,...path),b=writeBatch(db);
+  b.set(ref,{},{merge:true});b.update(ref,...pairs);
+  b.commit().catch(onWErr);
+}
+const updMonth=(day,...pairs)=>upd(['months',day.slice(0,7)],...pairs);
+const updMeta=(...pairs)=>upd(['app','meta'],...pairs);
+
+/* ---------- foreman link (admin side) ---------- */
+function rosterData(p){
+  const s=plSite(p);if(!s)return null;
+  const workers={};
+  for(const w of active())if(gOfW(w)===s)workers[w.id]={name:w.name,o:w.o||0};
+  return {site:plName(p),siteId:s,workers};
+}
+// stable JSON: same text whatever the key order (Firestore returns map keys sorted)
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const rosterBusy={},lastRoster={};
+function syncRoster(){
+  if(isForeman()||!META)return;
+  for(const p of PL){
+    const R=ROSTERS[p.roster];if(R===undefined||rosterBusy[p.roster])continue;
+    const r=rosterData(p);if(!r)continue;
+    const want=canon(r),cur=R?canon({site:R.site,siteId:R.siteId,workers:R.workers}):'';
+    if(cur===want||lastRoster[p.roster]===want)continue;
+    lastRoster[p.roster]=want;rosterBusy[p.roster]=true;
+    setDoc(doc(db,'roster',p.roster),r).catch(onWErr).finally(()=>{rosterBusy[p.roster]=false});
+  }
+}
+const applying={};
+// present[id]: a timestamp (or true, older format) when the foreman marked "came", false when he took it back, 'a' = marked by the office.
+// applied[id]: the present value that was already copied into attendance (false = taken back).
+function applyCheckins(force){
+  if(isForeman()||!META)return;
+  for(const p of PL){
+    const site=plSite(p);if(!site)continue;
+    const CH=CHKS[p.coll];
+    for(const d in CH){
+      if(d>TODAY||!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
+      const c=CH[d],m=d.slice(0,7);
+      if(!M[m]){sub(m);continue}
+      if(isLocked(m))continue;
+      const pres=c.present||{},done=c.applied||{},ah=c.appliedH||{},att=dayAtt(d);
+      const ap=[],mp=[],keys=[];
+      for(const id in pres){
+        const v=pres[id],tok=v===true?'t':v,k=p.coll+'|'+d+'|'+id+'|'+(v?tok:'off:'+String(done[id]));
+        if(applying[k]&&!force)continue;
+        const w=W(id);
+        if(v){
+          if(done[id]===tok&&!(force&&!att[id]))continue;
+          // a foreman can mark only the workers of his own place
+          if(v!=='a'&&(!w||gOfW(w)!==site)){ap.push(FP('applied',id),tok);keys.push(k);applying[k]=1;continue}
+          if(w&&!att[id]){const H=defH();mp.push(FP('att',d,id),[H,w.rate,site]);ap.push(FP('appliedH',id),H)}
+        }else{
+          if(!done[id])continue;
+          // remove only what the mark added and nobody changed since
+          const e=att[id],addedByMark=e&&e[0]===(ah[id]!==undefined?ah[id]:defH());
+          if(addedByMark)mp.push(FP('att',d,id),deleteField());
+        }
+        ap.push(FP('applied',id),v?tok:false);keys.push(k);applying[k]=1;
+      }
+      if(!ap.length)continue;
+      const b=writeBatch(db),mref=doc(db,'months',m),cref=doc(db,p.coll,d);
+      if(mp.length){b.set(mref,{},{merge:true});b.update(mref,...mp)}
+      b.update(cref,...ap);
+      // once saved, the doc itself shows it was applied, so the guard can go (an office mark always has the same token 'a')
+      b.commit().then(()=>{for(const k of keys)delete applying[k]},e=>{for(const k of keys)delete applying[k];errMsg='ההעברה של הנוכחות מהאחראי נכשלה: '+(e.code||e.message||e);onWErr(e);render()});
+    }
+  }
+}
+let errMsg='';
+
+/* ---------- calculations ---------- */
+function calcMonth(m){
+  const md=M[m]||{},r={},site={};
+  const get=id=>r[id]||(r[id]={days:0,gross:0,adv:0,list:[],bySite:{}});
+  const gs=id=>site[id]||(site[id]={inc:0,wage:0,hrs:0,items:{}});
+  for(const d of Object.keys(md.att||{}).sort()){
+    for(const id in md.att[d]){const [v,rt]=md.att[d][id];const x=get(id);x.days+=v;x.gross+=v*rt;const e=md.att[d][id],ws=e[2]!==undefined&&e[2]!==null?String(e[2]):wsite(W(id));x.list.push([d,v,ws]);x.bySite[ws]=(x.bySite[ws]||0)+v;if(ws!==OTHER){const s=gs(ws);s.wage+=v*rt;s.hrs+=v}}
+  }
+  for(const d in md.prod||{})for(const sid in md.prod[d])for(const tid in md.prod[d][sid]){const [q,pr]=md.prod[d][sid][tid];const s=gs(sid);s.inc+=q*pr;const it=s.items[tid]||(s.items[tid]={q:0,sum:0});it.q+=q;it.sum+=q*pr}
+  for(const a of Object.values(md.adv||{}))get(a.w).adv+=a.a;
+  for(const w of active())get(w.id);
+  const rows=workersArr().filter(w=>r[w.id]).map(w=>({w,...r[w.id],pay:r[w.id].gross-r[w.id].adv}));
+  const t=rows.reduce((s,x)=>({days:s.days+x.days,gross:s.gross+x.gross,adv:s.adv+x.adv,pay:s.pay+x.pay}),{days:0,gross:0,adv:0,pay:0});
+  return {rows,t,site};
+}
+
+/* ---------- views ---------- */
+function navRow(prev,label,extra,next){
+  return `<div class="navrow"><button data-a="${prev}">הקודם</button><div class="lbl"><b>${label}</b>${extra}</div><button data-a="${next}">הבא</button></div>`;
+}
+const LOCK_SVG=on=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="${on?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 7.5-2'}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const CAL_SVG=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+function calBtn(){return `<label class="calb" title="בחר תאריך">${CAL_SVG}<input type="date" data-pickday="1" value="${U.day}" aria-label="בחר תאריך"></label> `}
+function lockBtn(){
+  const m=U.day.slice(0,7);if(!isAdmin()||m>=TODAY.slice(0,7))return '';
+  const on=isLocked(m);
+  return ` <button class="lockb${on?' on':''}" data-a="lock" title="${on?'החודש נעול – לחץ לפתיחה':'לחץ לנעילת החודש'}" aria-label="${on?'החודש נעול. לחץ לפתיחה':'החודש פתוח. לחץ לנעילה'}">${LOCK_SVG(on)}</button>`;
+}
+function dayNav(){
+  const wd=pd(U.day).getDay(),we=wd===5||wd===6;
+  const extra=(U.day===TODAY?'<span class="today-tag">היום</span>':'<button class="link" data-a="dtoday">חזרה להיום</button>')+(we?' <span class="we-tag">'+(wd===5?'שישי':'שבת')+' – בדרך כלל אין עבודה</span>':'');
+  return navRow('dprev',calBtn()+esc(dLabel(U.day))+lockBtn(),extra,'dnext');
+}
+function siteBar(){
+  const a=sites(),s=curSite();
+  if(a.length<2)return a.length?`<div class="sitelbl">${esc(a[0].name)}</div>`:'';
+  return `<div class="sites" role="group" aria-label="מקום עבודה">${a.map(x=>`<button data-a="site" data-s="${esc(x.id)}" aria-pressed="${x.id===s}">${esc(x.name)}</button>`).join('')}</div>`;
+}
+
+function vSetup(){
+  $('#v-setup').innerHTML=`<div class="card"><h2>ברוך הבא</h2><p>האפליקציה עוד ריקה. אפשר להעביר את כל הנתונים מקובץ הגיבוי של האפליקציה הקודמת, או להתחיל מאפס.</p>
+  <div class="quick"><button class="pri" data-a="import">ייבוא מקובץ גיבוי<small>קובץ yoman-ovdim-….json</small></button><button data-a="fresh">התחלה חדשה<small>עם מקום העבודה אקרשטיין</small></button></div><p class="note" id="smsg"></p></div>`;
+}
+
+let FDAY='';
+function subForemanDay(){
+  if(unFChk)unFChk();FDAY=TODAY;FCHK=null;
+  const p=myPlace();if(!p)return;
+  unFChk=onSnapshot(doc(db,p.coll,FDAY),SO,s=>{FCHK=s.data()||{};setPend('f',s);render()},onErr);
+}
+function vForeman(){
+  const mp=myPlace(),r=mp?ROSTERS[mp.roster]:null,p=(FCHK&&FCHK.present)||{};
+  let h=`<div class="navrow" style="grid-template-columns:1fr"><div class="lbl"><b>${esc(dLabel(TODAY))}</b><span class="today-tag">היום</span></div></div>`;
+  if(!r){$('#v-foreman').innerHTML=h+'<p class="mut">טוען את רשימת העובדים…</p>';return}
+  const ws=Object.entries(r.workers||{}).map(([id,w])=>({id,...w})).sort(byO);
+  const n=ws.filter(w=>!!p[w.id]).length;
+  h+=`<div class="sitelbl">${esc(r.site||'')}</div><div class="sumline"><span>הגיעו: <b>${n}</b> מתוך <b>${ws.length}</b></span></div>`;
+  h+=ws.length?`<div class="fm">${ws.map(w=>{const on=!!p[w.id];return `<button class="w" data-a="fmark" data-w="${esc(w.id)}" aria-pressed="${on}">${esc(w.name)}<span>${on?'הגיע ✓':'לא הגיע'}</span></button>`}).join('')}</div>`:'<p class="mut">אין עובדים ברשימה.</p>';
+  h+=`<p class="note">לחיצה על שם מסמנת שהעובד הגיע היום. לחיצה נוספת מבטלת. · גרסה ${APPV}</p><div class="row"><div class="who"><b>מחובר</b><small dir="ltr" style="text-align:end">${esc(user?user.email:'')}</small></div><button data-a="logout">יציאה</button></div>`;
+  $('#v-foreman').innerHTML=h;
+}
+
+function vToday(){
+  const day=dayAtt(U.day),H=defH(),a=workersArr().filter(w=>w.active!==false||day[w.id]);
+  let n=0,sum=0,ppl=0;for(const k in day){n+=day[k][0];sum+=day[k][0]*day[k][1];ppl++}
+  const opts=[[0,'לא'],[H,'יום']];
+  let h=dayNav();
+  if(!a.length){
+    h+=`<div class="card empty"><p>עוד לא נוספו עובדים.</p><button class="pri" data-a="tab" data-t="workers">הוספת עובד ראשון</button></div>`;
+  }else{
+    h+=`<div class="quick"><button class="pri" data-a="allfull">כולם עבדו יום רגיל<small>${dd(H)} שעות לכל מי שעוד לא סומן</small></button></div><p class="note">עובד שכבר יש לו שעות היום לא משתנה. ${PL.some(p=>{const c=CHKS[p.coll][U.day];return c&&c.present&&Object.values(c.present).some(isF)})?'במקום שיש בו אחראי שסימן היום, נרשמים רק מי שהוא סימן. ':''}אחרי זה אפשר לתקן עובד שעבד אחרת או לא הגיע.</p>`;
+    const bl=PL.map(p=>{const c=CHKS[p.coll][U.day];const n=c&&c.present?Object.values(c.present).filter(isF).length:0;return n?{p,n,at:c.at}:null}).filter(Boolean);
+    if(bl.length){const ck={at:Math.max(...bl.map(x=>x.at||0))};h+=`<div class="banner">${bl.map(x=>`האחראי ב${esc(plName(x.p))} סימן <b>${x.n}</b> עובדים שהגיעו`).join(' · ')}${ck.at?' (עודכן ב-'+new Date(ck.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+')':''}. הם נרשמו כיום רגיל – אפשר לתקן שעות כאן. <button class="link" data-a="chkapply">העבר שוב לנוכחות</button>${errMsg?`<br><span class="err">${esc(errMsg)}</span>`:''}</div>`}
+    h+=`<div class="sumline"><span>עבדו: <b>${ppl}</b> עובדים</span><span>סה״כ שעות: <b>${dd(n)}</b></span><span>עלות היום: <b>${money(sum)}</b></span></div>`;
+    const gOf=w=>placeOfEntry(day[w.id],w);
+    const groups=[...sites().map(s=>[s.id,s.name]),[OTHER,otherName()]].map(([g,nm])=>[g,nm,a.filter(w=>gOf(w)===g)]).filter(g=>g[2].length);
+    const row=w=>{const e=day[w.id],cur=e?e[0]:0;
+      const wp=plOfSite(gOf(w)),wc=wp&&CHKS[wp.coll][U.day],pv=wc&&wc.present&&wc.present[w.id],byF=isF(pv);
+      return `<div class="row${cur?' on':''}"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(e?e[1]:w.rate)} לשעה${cur?' · '+money(cur*e[1]):''}${byF?' <span class="ftag">סומן ע״י האחראי</span>':''}${w.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}</small></div><div class="seg" role="group" aria-label="שעות ${esc(w.name)}">${opts.map(([v,t])=>`<button data-a="att" data-w="${esc(w.id)}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}<label class="hrs"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-hrs="${esc(w.id)}" value="${cur||''}" placeholder="0" aria-label="שעות ${esc(w.name)}"><span>שעות</span></label></div></div>`};
+    const head=(g,nm)=>{
+      if(g!==OTHER)return groups.length>1?`<h3 class="sec">${esc(nm)}</h3>`:'';
+      if(renOther)return `<form id="fOther" class="inline grp"><input name="n" value="${esc(nm)}" maxlength="40" required aria-label="שם המקום" style="flex:1 1 160px"><button class="pri">שמור</button><button type="button" data-a="renOtherX">ביטול</button></form>`;
+      return `<div class="inline grp"><h3 class="sec">${esc(nm)}</h3><button class="link" data-a="renOther">שנה שם</button></div>`;
+    };
+    h+=groups.map(([g,nm,ws])=>head(g,nm)+`<div class="list">${ws.map(row).join('')}</div>`).join('');
+  }
+  $('#v-today').innerHTML=h;
+  $('#v-today').classList.toggle('locked',isLocked(U.day.slice(0,7)));
+}
+
+function vProd(){
+  const sid=curSite(),s=SI(sid);
+  let h=dayNav()+siteBar();
+  if(!s){$('#v-prod').innerHTML=h+`<p class="mut">אין מקום עבודה.</p>`;return}
+  const day=dayProd(U.day,sid),ts=typesOf(sid).filter(t=>t.active!==false||day[t.id]);
+  let inc=0;for(const k in day)inc+=day[k][0]*day[k][1];
+  if(ts.length){
+    h+=`<div class="quick"><button class="pri" data-a="pcopy">כמו ביום הקודם<small>אותן כמויות תבניות כמו בפעם האחרונה</small></button></div><p class="note">אחרי זה אפשר לתקן כל סוג שיצא אחרת.</p>`;
+    h+=`<div class="sumline"><span>הכנסה מהמפעל היום: <b>${money(inc)}</b></span></div><div class="list">`;
+    h+=ts.map(t=>{const e=day[t.id],q=e?e[0]:0,pr=e?e[1]:t.price;
+      const hid=!!t.hidden&&!q;
+      return `<div class="row${q?' on':''}${hid?' hid':''}"><div class="who"><b>${esc(t.name)}</b><small>${rmoney(pr)} לתבנית${q?' · '+money(q*pr):''}${t.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}${hid?' <span class="ftag gone">מוסתר</span>':''}</small></div><div class="inline"><label class="qty"><input type="number" inputmode="decimal" min="0" step="any" data-qty="${esc(t.id)}" value="${q||''}" placeholder="0" aria-label="כמות ${esc(t.name)}"${hid?' disabled':''}><span>תבניות</span></label>${t.active===false?'':`<button class="link" data-a="thide" data-id="${esc(t.id)}">${t.hidden?'הצג':'הסתר'}</button>`}</div></div>`}).join('');
+    h+=`</div>`;
+  }else{
+    h+=`<div class="card"><p style="margin:0">כדי לרשום יציקות, הוסף קודם את סוגי הבטון ואת המחיר שהמפעל משלם על כל תבנית.</p></div>`;
+  }
+  const all=typesOf(sid);
+  h+=`<details id="dTypes"${ts.length&&!typesOpen?'':' open'}><summary>מוצרים ומחירים – ${esc(s.name)}</summary><div class="list">`;
+  h+=`<form class="card" id="fType"><h2>הוספת סוג בטון</h2><label>שם המוצר<input name="n" required autocomplete="off"></label><label>מחיר לתבנית (₪)<input name="p" type="number" inputmode="decimal" min="0" step="any" required></label><button class="pri">הוסף</button></form>`;
+  h+=all.filter(t=>t.active!==false).map(t=>`<div class="row"><label class="who">שם<input data-tname="${esc(t.id)}" value="${esc(t.name)}"></label><label class="rate">מחיר לתבנית (₪)<input type="number" inputmode="decimal" min="0" step="any" data-tprice="${esc(t.id)}" value="${t.price}"></label><button class="danger" data-a="tarch" data-id="${esc(t.id)}">${pend==='t'+t.id?'בטוח?':'הסר'}</button></div>`).join('');
+  const gone=all.filter(t=>t.active===false);
+  if(gone.length)h+=`<p class="note">הוסרו: ${gone.map(t=>`${esc(t.name)} <button class="link" data-a="tunarch" data-id="${esc(t.id)}">החזר</button>`).join(' · ')}</p>`;
+  h+=`<p class="note">שינוי מחיר חל על יציקות שיירשמו מעכשיו. מה שכבר נרשם נשאר במחיר שהיה אז.</p></div></details>`;
+  $('#v-prod').innerHTML=h;
+  $('#v-prod').classList.toggle('locked',isLocked(U.day.slice(0,7)));
+}
+
+function vWorkers(){
+  const a=active(),arch=workersArr().filter(w=>w.active===false);
+  let h=`<form class="card" id="fAdd"><h2>הוספת עובד</h2><label>שם העובד<input name="n" required autocomplete="off"></label><label>שכר לשעה (₪)<input name="r" type="number" inputmode="decimal" min="0" step="any" required></label><label>שייך ל<select name="s">${placeOpts(curSite())}</select></label><button class="pri">הוסף עובד</button></form>`;
+  h+=`<div class="row"><div class="who"><b>יום עבודה רגיל</b><small>משמש לכפתור "יום" ול"כולם עבדו יום רגיל" במסך הנוכחות</small></div><label class="rate">שעות ביום<input type="number" inputmode="decimal" min="1" max="24" step="0.25" data-defh="1" value="${defH()}"></label></div>`;
+  if(a.length){
+    h+=`<div class="list">${a.map(w=>`<div class="row"><label class="who">שם<input data-name="${esc(w.id)}" value="${esc(w.name)}"></label><label class="rate">שכר לשעה (₪)<input type="number" inputmode="decimal" min="0" step="any" data-rate="${esc(w.id)}" value="${Math.round(w.rate*100)/100}"></label><label class="rate">שייך ל<select data-wsite="${esc(w.id)}">${placeOpts(wsite(w))}</select></label><button class="danger" data-a="arch" data-w="${esc(w.id)}">${pend==='arch'+w.id?'בטוח? הקש שוב':'הסר'}</button></div>`).join('')}</div>
+    <p class="note">שינוי שכר יחול על ימים שיסומנו מעכשיו. ימים שכבר סומנו נשארים בשכר שהיה אז.</p>`;
+  }
+  if(arch.length){
+    h+=`<details><summary>עובדים שהוסרו (${arch.length})</summary><div class="list">${arch.map(w=>`<div class="row"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(w.rate)} לשעה</small></div><button data-a="unarch" data-w="${esc(w.id)}">החזר לרשימה</button></div>`).join('')}</div></details>`;
+  }
+  h+=`<div class="row"><div class="who"><b>גיבוי נתונים</b><small>מוריד קובץ עם כל הנתונים. מומלץ פעם בחודש.</small></div><button class="pri" data-a="backup">הורד גיבוי</button></div><p class="note" id="bkmsg"></p>`;
+  h+=`<div class="row"><div class="who"><b>מחובר</b><small dir="ltr" style="text-align:end">${esc(user?user.email:'')}</small></div><button data-a="logout">יציאה</button></div><p class="note">גרסה ${APPV}</p>`;
+  $('#v-workers').innerHTML=h;
+}
+
+function vAdv(){
+  const a=active();
+  let h=a.length?`<form class="card" id="fAdv"><h2>רישום מקדמה</h2><label>עובד<select name="w">${a.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}</select></label><label>סכום (₪)<input name="a" type="number" inputmode="decimal" min="1" step="any" required></label><label>תאריך<input name="d" type="date" value="${TODAY}" required></label><label>הערה<input name="t" autocomplete="off"></label><button class="pri">שמור מקדמה</button></form>`
+    :`<div class="card empty"><p>קודם צריך להוסיף עובדים.</p><button class="pri" data-a="tab" data-t="workers">לרשימת העובדים</button></div>`;
+  const md=M[U.month]||{};
+  const list=Object.entries(md.adv||{}).map(([id,x])=>({id,...x})).sort((x,y)=>y.d.localeCompare(x.d));
+  const tot=list.reduce((s,x)=>s+x.a,0);
+  h+=navRow('mprev',esc(mLabel(U.month))+(isLocked(U.month)?' '+LOCK_SVG(true):''),`<small class="mut">סה״כ מקדמות ${money(tot)}</small>`,'mnext');
+  h+=list.length?`<div class="list">${list.map(x=>{const w=W(x.w);return `<div class="row"><div class="who"><b>${esc(w?w.name:'?')} · ${money(x.a)}</b><small>${esc(dShort(x.d))}${x.t?' · '+esc(x.t):''}</small></div>${isLocked(U.month)?'':`<button class="danger" data-a="deladv" data-id="${esc(x.id)}">${pend==='adv'+x.id?'בטוח? הקש שוב':'מחק'}</button>`}</div>`}).join('')}</div>`
+    :`<p class="mut" style="margin:0">אין מקדמות בחודש הזה.</p>`;
+  $('#v-adv').innerHTML=h;
+}
+
+function placesLabel(x){const ks=Object.keys(x.bySite||{});if(!ks.length)return siteName(wsite(x.w));if(ks.length===1)return siteName(ks[0]);return ks.map(k=>siteName(k)+' '+dd(x.bySite[k])+' ש׳').join(' · ')}
+function summaryText(m,c){
+  let s=`סיכום שכר – ${mLabel(m)}\n\n`;
+  for(const x of c.rows){if(!x.days&&!x.adv)continue;s+=`${x.w.name}: ${dd(x.days)} שעות, שכר ${money(x.gross)}${x.adv?`, מקדמות ${money(x.adv)}`:''}, לתשלום ${money(x.pay)}\n`}
+  return s+`\nסה״כ לתשלום: ${money(c.t.pay)}`;
+}
+function factoryText(m,sid,st){
+  let s=`${siteName(sid)} – יציקות ${mLabel(m)}\n\n`;
+  for(const tid in st.items){const t=TY(tid),it=st.items[tid];if(!it.q)continue;s+=`${t?t.name:'?'}: ${dd(it.q)} תבניות = ${money(it.sum)}\n`}
+  return s+`\nסה״כ לתשלום מהמפעל: ${money(st.inc)}`;
+}
+
+function vMonth(){
+  const c=calcMonth(U.month);
+  let h=navRow('mprev',esc(mLabel(U.month))+(isLocked(U.month)?' '+LOCK_SVG(true):''),U.month===TODAY.slice(0,7)?'<span class="today-tag">החודש</span>':'','mnext');
+  const sl=sites().filter(s=>typesOf(s.id).length||(c.site[s.id]&&c.site[s.id].inc));
+  h+=sl.map(s=>{const st=c.site[s.id]||{inc:0,wage:0,hrs:0,items:{}},net=st.inc-st.wage;
+    const items=Object.entries(st.items).filter(([,it])=>it.q);
+    return `<div class="pl"><h3>${esc(s.name)}</h3><div class="plg"><div><small>לקבל מהמפעל</small><b>${money(st.inc)}</b></div><div><small>שכר עובדים</small><b>${money(st.wage)}</b></div><div class="net${net<0?' neg':''}"><small>רווח נקי</small><b>${money(net)}</b></div></div>`+
+    (items.length?`<table class="stack"><thead><tr><th>מוצר</th><th>תבניות</th><th>סה״כ</th></tr></thead><tbody>${items.map(([tid,it])=>{const t=TY(tid);return `<tr><td>${esc(t?t.name:'?')}</td><td class="n">${dd(it.q)}</td><td class="n">${money(it.sum)}</td></tr>`}).join('')}</tbody></table><div class="inline"><button data-a="fcopy" data-s="${esc(s.id)}">העתק חשבון למפעל</button><button data-a="fwa" data-s="${esc(s.id)}">שלח בוואטסאפ</button><span class="mut" data-fmsg="${esc(s.id)}"></span></div>`:`<p class="note">לא נרשמו יציקות בחודש הזה.</p>`)+
+    `<p class="note">שכר העובדים כאן הוא רק של העובדים של ${esc(s.name)} (${dd(st.hrs)} שעות). עובדי ${esc(otherName())} לא נכנסים לחישוב הרווח.</p></div>`}).join('');
+  h+=`<h3 class="sec">שכר עובדים</h3><div class="total"><span>סה״כ לתשלום לעובדים · ${dd(c.t.days)} שעות</span><b>${money(c.t.pay)}</b></div>`;
+  if(c.rows.length){
+    h+=`<table class="stack"><thead><tr><th>עובד</th><th>שעות</th><th>שכר</th><th>מקדמות</th><th>לתשלום</th></tr></thead><tbody>${c.rows.map(x=>`<tr><td><b>${esc(x.w.name)}</b> <small class="mut">${esc(placesLabel(x))}</small></td><td class="n">${dd(x.days)}</td><td class="n">${money(x.gross)}</td><td class="n">${x.adv?money(x.adv):'–'}</td><td class="n pay">${money(x.pay)}</td></tr>`).join('')}<tr class="tot"><td>סה״כ</td><td class="n">${dd(c.t.days)}</td><td class="n">${money(c.t.gross)}</td><td class="n">${money(c.t.adv)}</td><td class="n pay">${money(c.t.pay)}</td></tr></tbody></table>`;
+    h+=`<div class="inline"><button class="pri" data-a="wa">שלח סיכום בוואטסאפ</button><button data-a="copy">העתק סיכום</button><span class="mut" id="cpmsg"></span></div><textarea id="cpbox" hidden readonly></textarea>`;
+    const withDays=c.rows.filter(x=>x.list.length);
+    if(withDays.length)h+=`<h3 class="sec">פירוט ימים</h3>`+withDays.map(x=>`<details><summary>${esc(x.w.name)} – ${x.list.length} ימים, ${dd(x.days)} שעות</summary><ul class="days">${x.list.map(([d,v,ws])=>`<li>${esc(dShort(d))} – ${dd(v)} שעות${Object.keys(x.bySite||{}).length>1?' · '+esc(siteName(ws)):''}</li>`).join('')}</ul></details>`).join('');
+  }else h+=`<p class="mut" style="margin:0">אין נתונים לחודש הזה.</p>`;
+  $('#v-month').innerHTML=h;
+}
+
+let renderPending=false,renOther=false;
+const typingIn=()=>{const ae=document.activeElement;return !!(ae&&ae.matches&&ae.matches('main input:not([type=file]):not([data-pickday]), main select, main textarea')&&!ae.closest('#fLogin'))};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(renderPending&&!typingIn())render()},60));
+function checkDay(){
+  const t=ds(new Date());if(t===TODAY)return false;
+  const old=TODAY;TODAY=t;
+  if(U.day===old)U.day=t;
+  if(U.month===old.slice(0,7))U.month=t.slice(0,7);
+  if(isAdmin())subChk();
+  if(typingIn())document.activeElement.blur();
+  return true;
+}
+function render(){
+  checkDay();
+  if(typingIn()){renderPending=true;return}
+  renderPending=false;
+
+  $('#hsub').textContent=dLabel(TODAY);
+  const myName=user?((USERS&&USERS[myEmail()]&&USERS[myEmail()].name)||(ME&&ME.name)||(names&&names[myEmail()])||''):'';
+  $('#hello').textContent='שלום'+(myName?' '+myName:'');
+  $('#v-denied').hidden=true;
+  if(user&&(ROLE===null||ROLE==='none')){
+    $('#nav').hidden=true;$('#kpis').hidden=true;$('#v-login').hidden=true;$('#v-setup').hidden=true;$('#v-foreman').hidden=true;
+    for(const v of TABS)$('#v-'+v).hidden=true;
+    if(ROLE==='none'){stat('');$('#v-denied').hidden=false;
+      $('#v-denied').innerHTML=`<div class="card"><h2>אין הרשאה</h2><p>לחשבון הזה אין גישה לאפליקציה, או שהוא הושבת. ${esc(allowedNote||'')}</p><button data-a="logout">יציאה</button></div>`}
+    return;
+  }
+  if(isForeman()){
+    if(FDAY&&FDAY!==TODAY){subForemanDay();}
+    $('#nav').hidden=true;$('#kpis').hidden=true;$('#v-login').hidden=true;$('#v-setup').hidden=true;
+    for(const v of TABS)$('#v-'+v).hidden=true;
+    $('#v-foreman').hidden=false;vForeman();return;
+  }
+  $('#v-foreman').hidden=true;
+  const loaded=!!user&&!!META;
+  const empty=loaded&&!Object.keys(META.workers||{}).length&&!Object.keys(META.sites||{}).length;
+  const inApp=loaded&&!empty;
+  $('#nav').hidden=!inApp;$('#kpis').hidden=!inApp;
+  $('#v-login').hidden=!!user;
+  $('#v-setup').hidden=!empty;if(empty)vSetup();
+  if(U.tab==='mgr'&&!isSuper())U.tab='today';
+  $('#tabs [data-t=mgr]').hidden=!isSuper();
+  $('#tabs').style.gridTemplateColumns=`repeat(${isSuper()?6:5},minmax(0,1fr))`;
+  for(const v of TABS)$('#v-'+v).hidden=!inApp||v!==U.tab;
+  if(!inApp)return;
+  need();syncRoster();applyCheckins();
+  const c=calcMonth(TODAY.slice(0,7));
+  $('#hk').textContent=money(c.t.pay);
+  let net=0;for(const k in c.site)net+=c.site[k].inc-c.site[k].wage;
+  $('#hpw').hidden=!typesAll().length;$('#hp').textContent=money(net);
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(b.dataset.t===U.tab));
+  ({today:vToday,prod:vProd,workers:vWorkers,adv:vAdv,month:vMonth,mgr:vMgr})[U.tab]();
+}
+
+function stopRoleSubs(){
+  for(const f of [unMeta,unFChk,unUsers,...Object.values(unChks),...Object.values(unRosters)])if(f)f();
+  unMeta=unFChk=unUsers=null;
+  for(const k in unChks)delete unChks[k];for(const k in unRosters)delete unRosters[k];
+  for(const m in subs){subs[m]();delete subs[m];delete M[m]}
+  for(const c in CHKS)for(const d in CHKS[c])delete CHKS[c][d];
+  for(const r in ROSTERS){ROSTERS[r]=undefined;lastRoster[r]='';}
+  META=null;FCHK=null;USERS=null;
+  for(const k in PW)delete PW[k];pending=false;
+}
+function subRoster(p){unRosters[p.roster]=onSnapshot(doc(db,'roster',p.roster),SO,s=>{ROSTERS[p.roster]=s.data()||null;setPend('r'+p.roster,s);render()},onErr)}
+function subChk(){
+  for(const p of PL){
+    if(unChks[p.coll])unChks[p.coll]();
+    unChks[p.coll]=onSnapshot(query(collection(db,p.coll),where(documentId(),'>=',addD(TODAY,-90))),SO,s=>{
+      const CH=CHKS[p.coll];for(const d in CH)delete CH[d];
+      s.forEach(x=>{CH[x.id]=x.data()});setPend('c'+p.coll,s);render()},onErr);
+  }
+}
+function startAdmin(){
+  for(const p of PL)subRoster(p);
+  unMeta=onSnapshot(doc(db,'app','meta'),SO,s=>{META=s.data()||{};setPend('meta',s);render()},onErr);
+  subChk();
+  unUsers=onSnapshot(collection(db,'users'),SO,s=>{
+    const u={};s.forEach(x=>{u[x.id]=x.data()});USERS=u;setPend('u',s);
+    if(!bootDone&&!(s.metadata&&s.metadata.fromCache)&&isSuper()){bootDone=true;bootUsers()}
+    render()},onErr);
+}
+// first run: put the owners and the foremen from the config into the users list
+function bootUsers(){
+  const add=(em,role)=>{em=em.toLowerCase();if(USERS[em])return;
+    setDoc(doc(db,'users',em),{name:(names&&names[em])||em.split('@')[0],role,active:true,at:Date.now()}).catch(onWErr)};
+  for(const em of OWNERS)add(em,'admin');
+}
+function startForeman(){
+  const p=myPlace();if(p)subRoster(p);
+  subForemanDay();
+}
+onAuthStateChanged(auth,u=>{
+  user=u;
+  if(unMe){unMe();unMe=null}
+  stopRoleSubs();ROLE=null;ME=null;bootDone=false;
+  if(u){
+    stat('טוען…');
+    if(isOwnerEm(myEmail())){ROLE='admin';startAdmin()}
+    else{
+      unMe=onSnapshot(doc(db,'users',myEmail()),SO,s=>{
+        ME=s.data()||null;
+        const r=ME&&ME.active!==false&&ME.uid===u.uid&&['admin','foreman','foreman_o'].includes(ME.role)?ME.role:'none';
+        if(r!==ROLE){stopRoleSubs();ROLE=r;if(r==='admin')startAdmin();else if(r==='foreman'||r==='foreman_o')startForeman()}
+        render()},e=>{ROLE='none';render()});
+    }
+  }else stat('');
+  render();
+});
+
+/* ---------- accounts (manager tab) ---------- */
+let app2=null,umsg='';
+// signs in (or creates) the login on a separate Firebase app, so the manager stays signed in; returns its uid
+async function loginUid(em,pw,create){
+  app2=app2||initializeApp(firebaseConfig,'creator');
+  const a2=getAuth(app2);
+  try{
+    if(create){
+      try{return (await createUserWithEmailAndPassword(a2,em,pw)).user.uid}
+      catch(e){if(e.code!=='auth/email-already-in-use')throw e}
+    }
+    try{return (await signInWithEmailAndPassword(a2,em,pw)).user.uid}
+    catch(_){throw new Error(create?'שם המשתמש הזה כבר קיים ב-Firebase עם סיסמה אחרת. בחר שם משתמש אחר.':'הסיסמה לא נכונה לשם המשתמש הזה.')}
+  }finally{try{await signOut(a2)}catch(_){}}
+}
+async function createAccount(name,uname,pw,role){
+  const em=toEmail(uname);
+  const ex=USERS&&USERS[em];
+  if(ex&&ex.uid)throw new Error('כבר קיים חשבון עם שם המשתמש הזה');
+  const uid=await loginUid(em,pw,true);
+  await setDoc(doc(db,'users',em),{name,role,active:true,at:Date.now(),uid},{merge:true});
+  return em;
+}
+async function linkAccount(em,pw){
+  const uid=await loginUid(em,pw,false);
+  await setDoc(doc(db,'users',em),{uid},{merge:true});
+}
+function vMgr(){
+  const site=(sites()[0]&&sites()[0].name)||'אקרשטיין';
+  const roleName=r=>r==='admin'?'מנהל':r==='foreman_o'?'אחראי '+plName(PL[1]):'אחראי '+plName(PL[0]);
+  const roleOpts=sel=>['foreman','foreman_o','admin'].map(r=>`<option value="${r}"${r===sel?' selected':''}>${esc(roleName(r))}</option>`).join('');
+  const list=Object.entries(USERS||{}).map(([em,u])=>({em,...u}));
+  for(const em of OWNERS)if(!list.find(x=>x.em===em))list.push({em,name:unameOf(em),role:'admin',active:true});
+  const rank=x=>isOwnerEm(x.em)?0:x.role==='admin'?1:x.role==='foreman'?2:3;
+  list.sort((a,b)=>rank(a)-rank(b)||String(a.name).localeCompare(String(b.name),'he'));
+  let h=`<form class="card" id="fUser"><h2>הוספת חשבון</h2>
+  <label>שם<input name="n" required autocomplete="off"></label>
+  <label>שם משתמש<input name="u" required autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="למשל ali"></label>
+  <label>סיסמה (6 תווים לפחות)<input name="p" required minlength="6" autocomplete="new-password" dir="ltr"></label>
+  <label>תפקיד<select name="r">${roleOpts('foreman')}</select></label>
+  <button class="pri">צור חשבון</button></form><p class="note" id="umsg">${umsg}</p>`;
+  h+=`<h3 class="sec">כל החשבונות (${list.length})</h3><div class="list">`+list.map(x=>{
+    const own=isOwnerEm(x.em),me=x.em===myEmail(),on=x.active!==false,linked=own||!!x.uid;
+    return `<div class="row${on?'':' off'}"><label class="who"><span>שם${own?' <span class="ftag own">בעלים</span>':''}${me?' <small>(אתה)</small>':''}</span><input data-uname="${esc(x.em)}" value="${esc(x.name||'')}"><small dir="ltr" style="text-align:end">${esc(unameOf(x.em))}</small></label>`+
+      (own?`<div class="rate"><small class="mut">מנהל קבוע</small></div>`:
+      `<label class="rate">תפקיד<select data-urole="${esc(x.em)}">${roleOpts(x.role)}</select></label>
+       <button class="${on?'danger':''}" data-a="utoggle" data-em="${esc(x.em)}">${on?(pend==='u'+x.em?'בטוח? הקש שוב':'השבת'):'הפעל מחדש'}</button>`)+
+      (linked?'':`<div style="flex-basis:100%" class="inline"><span class="err">לא מקושר – אין לו גישה.</span><input type="password" data-linkpw="${esc(x.em)}" placeholder="הסיסמה של ${esc(unameOf(x.em))}" autocomplete="off" dir="ltr" style="flex:1 1 160px"><button data-a="ulink" data-em="${esc(x.em)}">קשר</button></div>`)+`</div>`}).join('')+`</div>`;
+  h+=`<p class="note">חשבון מושבת לא רואה שום נתון. כל חשבון קשור לכניסה אחת מסוימת: גם אם מישהו יפתח כניסה חדשה עם אותו שם משתמש, לא תהיה לו גישה. אם חשבון מסומן "לא מקושר", הקלד את הסיסמה שלו ולחץ "קשר". לשינוי סיסמה: Firebase ← Authentication ← Users.</p>`;
+  $('#v-mgr').innerHTML=h;
+}
+
+/* ---------- writes ---------- */
+// writes attendance for a day; for Ackerstein workers it also updates the foreman's list ("a" = marked by the office)
+function attWrite(day,list){
+  const m=day.slice(0,7),mref=doc(db,'months',m);
+  if(isLocked(m)){warn('החודש נעול – אי אפשר לשנות. אפשר לפתוח אותו בלחיצה על המנעול.');render();return}
+  const mp=[],cps={};
+  for(const [id,val] of list){
+    mp.push(FP('att',day,id),val||deleteField());
+    const w=W(id),cur=dayAtt(day)[id],dsite=val?String(val[2]):(cur?String(cur[2]):wsite(w)),p=plOfSite(dsite);
+    if(!w||!p)continue;
+    const ck=(CHKS[p.coll][day]&&CHKS[p.coll][day].present)||{},cp=cps[p.coll]||(cps[p.coll]=[]);
+    if(val){if(!ck[id])cp.push(FP('present',id),'a',FP('applied',id),'a',FP('appliedH',id),val[0])}
+    else if(ck[id])cp.push(FP('present',id),false,FP('applied',id),false);
+  }
+  if(!mp.length)return;
+  const b=writeBatch(db);
+  b.set(mref,{},{merge:true});b.update(mref,...mp);
+  for(const c in cps)if(cps[c].length){const r=doc(db,c,day);b.set(r,{},{merge:true});b.update(r,...cps[c])}
+  b.commit().catch(onWErr);
+}
+function setAtt(id,v){
+  const w=W(id);if(!w)return;
+  const e=dayAtt(U.day)[id];
+  attWrite(U.day,[[id,v?[v,e?e[1]:w.rate,e&&e[2]!==undefined?e[2]:wsite(w)]:null]]);
+}
+
+/* ---------- backup / import ---------- */
+function download(name,text){
+  const blob=new Blob([text],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+async function backup(){
+  const msg=$('#bkmsg');msg.textContent='מכין גיבוי…';
+  try{
+    const snap=await getDocs(collection(db,'months')),months={};
+    snap.forEach(d=>{months[d.id]=d.data()});
+    const us=await getDocs(collection(db,'users')),users={};us.forEach(d=>{users[d.id]=d.data()});
+    const name='yoman-ovdim-'+TODAY+'.json';
+    download(name,JSON.stringify({format:'yoman-fb-1',at:new Date().toISOString(),meta:META,months,users}));
+    msg.textContent='הגיבוי ירד: '+name;
+  }catch(e){msg.textContent='הגיבוי נכשל: '+(e.code||e.message||e)}
+}
+// converts a backup of the old (Claude) app, version 1-3, to {meta, months}
+function fromOld(S){
+  S=JSON.parse(JSON.stringify(S));
+  if(S.v===1||S.v===undefined){const H=9;for(const w of S.workers)w.rate=w.rate/H;for(const d in S.att)for(const id in S.att[d]){const x=S.att[d][id];S.att[d][id]=[x[0]*H,x[1]/H]}S.v=2;S.defH=H}
+  if(S.v===2){const sid=S.next++;S.sites=[{id:sid,name:'אקרשטיין',active:true}];for(const d in S.att)for(const id in S.att[d])S.att[d][id][2]=sid;S.types=[];S.prod={};S.v=3}
+  const first=(S.sites||[]).find(s=>s.active!==false)||(S.sites||[])[0];
+  const meta={defH:S.defH>0?S.defH:9,workers:{},sites:{},types:{}};
+  (S.sites||[]).forEach((s,i)=>{meta.sites[String(s.id)]={name:s.name,active:s.active!==false,o:i}});
+  S.workers.forEach((w,i)=>{const site=w.site===undefined?(first?String(first.id):OTHER):(w.site===0?OTHER:String(w.site));meta.workers[String(w.id)]={name:w.name,rate:w.rate,active:w.active!==false,o:i,site}});
+  (S.types||[]).forEach((t,i)=>{meta.types[String(t.id)]={site:String(t.site),name:t.name,price:t.price,active:t.active!==false,o:i}});
+  const months={},mo=m=>months[m]||(months[m]={att:{},adv:{},prod:{}});
+  for(const d in S.att||{})for(const id in S.att[d]){const [h,r,s]=S.att[d][id];const x=mo(d.slice(0,7));(x.att[d]||(x.att[d]={}))[String(id)]=[h,r,s===undefined||s===0?OTHER:String(s)]}
+  for(const a of S.adv||[]){mo(a.d.slice(0,7)).adv[String(a.id)]={w:String(a.w),a:a.a,d:a.d,t:a.t||''}}
+  for(const d in S.prod||{})for(const sid in S.prod[d])for(const tid in S.prod[d][sid]){const x=mo(d.slice(0,7));const pd_=x.prod[d]||(x.prod[d]={});(pd_[String(sid)]||(pd_[String(sid)]={}))[String(tid)]=S.prod[d][sid][tid]}
+  return {meta,months};
+}
+async function doImport(file){
+  const msg=$('#smsg')||$('#bkmsg');
+  try{
+    const data=JSON.parse(await file.text());
+    let res;
+    if(data.format==='yoman-fb-1')res={meta:data.meta,months:data.months||{},users:data.users||{}};
+    else if(Array.isArray(data.workers))res=fromOld(data);
+    else throw new Error('הקובץ לא נראה כמו גיבוי של יומן עובדים');
+    const nW=Object.keys(res.meta.workers||{}).length,nM=Object.keys(res.months).length;
+    msg.textContent=`מייבא ${nW} עובדים ו-${nM} חודשים…`;
+    const b=writeBatch(db);
+    b.set(doc(db,'app','meta'),res.meta);
+    for(const m in res.months)b.set(doc(db,'months',m),res.months[m]);
+    for(const em in res.users||{})b.set(doc(db,'users',em),res.users[em],{merge:true});
+    await b.commit();
+    msg.textContent=`הייבוא הצליח: ${nW} עובדים, ${nM} חודשים.`;
+  }catch(e){msg.innerHTML='<span class="err">הייבוא נכשל: '+esc(e.message||e.code||e)+'</span>'}
+}
+$('#impFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)doImport(f)});
+
+/* ---------- events ---------- */
+function copyText(t,msgEl){
+  const box=$('#cpbox');
+  const ok=()=>{if(msgEl)msgEl.textContent='הועתק'};
+  const fail=()=>{if(!box)return;box.hidden=false;box.value=t;box.focus();box.select();if(msgEl)msgEl.textContent='סמן את הטקסט והעתק ידנית'};
+  try{navigator.clipboard.writeText(t).then(ok,fail)}catch(err){fail()}
+}
+function share(t){if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(t)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  if(checkDay()){render();return}
+  const a=b.dataset.a,id=b.dataset.w;
+  if(!['arch','deladv','tarch','utoggle'].includes(a))pend='';
+  switch(a){
+    case 'tab':U.tab=b.dataset.t;history.replaceState(null,'','#'+U.tab);render();scrollTo(0,0);return;
+    case 'site':U.site=b.dataset.s;keepU();break;
+    case 'dprev':U.day=addD(U.day,-1);keepU();break;
+    case 'dnext':U.day=addD(U.day,1);keepU();break;
+    case 'dtoday':U.day=TODAY;keepU();break;
+    case 'mprev':U.month=addM(U.month,-1);keepU();break;
+    case 'mnext':U.month=addM(U.month,1);keepU();break;
+    case 'att':{const v=+b.dataset.v,cur=dayAtt(U.day)[id];
+      if(v===0&&!cur)return;
+      setAtt(id,cur&&cur[0]===v?0:v);return}
+    case 'allfull':{const H=defH(),d=dayAtt(U.day);
+      const skip=w=>{const p=plOfSite(gOfW(w)),c=p&&CHKS[p.coll][U.day],ck=c&&c.present;return !!(ck&&Object.values(ck).some(isF)&&!ck[w.id])};
+      const list=active().filter(w=>!d[w.id]&&!skip(w)).map(w=>[w.id,[H,w.rate,gOfW(w)]]);
+      if(!list.length){warn('כולם כבר מסומנים. אפשר לשנות כל עובד בנפרד.');return}
+      attWrite(U.day,list);return}
+    case 'pcopy':{if(isLocked(U.day.slice(0,7))){warn('החודש נעול');return}const sid=curSite();let p=null,d=U.day;
+      for(let i=0;i<31&&!p;i++){d=addD(d,-1);const x=dayProd(d,sid);if(Object.keys(x).length)p=x}
+      if(!p){stat('לא נמצא יום קודם עם יציקות');return}
+      const n={};for(const k in p){const t=TY(k);if(t&&t.active!==false&&!t.hidden)n[k]=[p[k][0],t.price]}
+      updMonth(U.day,FP('prod',U.day,sid),Object.keys(n).length?n:deleteField());
+      setTimeout(()=>stat('הועתק מ'+dShort(d)),50);return}
+    case 'arch':if(pend!=='arch'+id){pend='arch'+id;break}pend='';updMeta(FP('workers',id,'active'),false);return;
+    case 'unarch':updMeta(FP('workers',id,'active'),true);return;
+    case 'tarch':{const x=b.dataset.id;if(pend!=='t'+x){pend='t'+x;break}pend='';updMeta(FP('types',x,'active'),false);return}
+    case 'thide':{const ty=TY(b.dataset.id);if(!ty)return;updMeta(FP('types',ty.id,'hidden'),!ty.hidden);return}
+    case 'tunarch':updMeta(FP('types',b.dataset.id,'active'),true);return;
+    case 'deladv':{if(isLocked(U.month)){warn('החודש נעול');return}const x=b.dataset.id;if(pend!=='adv'+x){pend='adv'+x;break}pend='';upd(['months',U.month],FP('adv',x),deleteField());return}
+    case 'fmark':{const mp=myPlace();if(!isForeman()||!mp)return;const cur=!!(FCHK&&FCHK.present&&FCHK.present[id]);const nv=cur?false:Date.now();
+      setDoc(doc(db,mp.coll,TODAY),{present:{[id]:nv},by:user.email,at:Date.now()},{merge:true}).catch(onWErr);
+      FCHK=FCHK||{};FCHK.present=Object.assign({},FCHK.present,{[id]:nv});render();return}
+    case 'chkapply':errMsg='';applyCheckins(true);return;
+    case 'utoggle':{if(!isSuper())return;const em=b.dataset.em;if(isOwnerEm(em))return;const u=(USERS||{})[em]||{};const on=u.active!==false;
+      if(on&&pend!=='u'+em){pend='u'+em;break}pend='';
+      setDoc(doc(db,'users',em),{active:!on},{merge:true}).catch(onWErr);return}
+    case 'ulink':{if(!isSuper())return;const em=b.dataset.em,inp=document.querySelector(`[data-linkpw="${CSS.escape(em)}"]`),pw=inp?inp.value:'';
+      if(!pw){umsg='<span class="err">צריך להקליד את הסיסמה של החשבון</span>';render();return}
+      umsg='מקשר…';$('#umsg').textContent=umsg;
+      linkAccount(em,pw).then(()=>{umsg=esc('החשבון קושר: '+unameOf(em));render()},e=>{umsg='<span class="err">'+esc(e.message||e.code||e)+'</span>';render()});return}
+    case 'renOther':renOther=true;render();setTimeout(()=>{const i=$('#fOther [name=n]');if(i){i.focus();i.select()}},0);return;
+    case 'renOtherX':renOther=false;document.activeElement&&document.activeElement.blur();render();return;
+    case 'lock':{if(!isAdmin())return;const m=U.day.slice(0,7);if(m>=TODAY.slice(0,7))return;
+      upd(['months',m],FP('locked'),!isLocked(m));return}
+    case 'logout':signOut(auth);return;
+    case 'reset':{const em=toEmail($('#fLogin [name=e]').value.trim());
+      if(!em){$('#lmsg').textContent='כתוב קודם את האימייל';return}
+      sendPasswordResetEmail(auth,em).then(()=>{$('#lmsg').textContent='נשלח מייל לאיפוס סיסמה'},()=>{$('#lmsg').textContent='לא הצלחנו לשלוח – בדוק את האימייל'});return}
+    case 'backup':backup();return;
+    case 'import':$('#impFile').click();return;
+    case 'fresh':{const sid=newId();updMeta(FP('sites',sid),{name:'אקרשטיין',active:true,o:0},FP('defH'),9);return}
+    case 'wa':share(summaryText(U.month,calcMonth(U.month)));return;
+    case 'copy':copyText(summaryText(U.month,calcMonth(U.month)),$('#cpmsg'));return;
+    case 'fwa':case 'fcopy':{const sid=b.dataset.s,c=calcMonth(U.month),t=factoryText(U.month,sid,c.site[sid]||{items:{},inc:0});
+      if(a==='fwa')share(t);else copyText(t,document.querySelector(`[data-fmsg="${CSS.escape(sid)}"]`));return}
+  }
+  render();
+});
+
+document.addEventListener('toggle',e=>{if(e.target.id==='dTypes')typesOpen=e.target.open},true);
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();
+  if(f.id==='fLogin'){
+    $('#lmsg').textContent='מתחבר…';
+    signInWithEmailAndPassword(auth,toEmail(v('e')),f.elements.p.value).then(()=>{$('#lmsg').textContent=''},err=>{
+      $('#lmsg').innerHTML='<span class="err">'+(/invalid|wrong|not-found|credential/.test(err.code)?'אימייל או סיסמה לא נכונים':'שגיאה: '+esc(err.code))+'</span>'});
+  }
+  if(f.id==='fOther'){const n=v('n');if(!n)return;if(!isAdmin())return;updMeta(FP('otherName'),n.slice(0,40));renOther=false;document.activeElement&&document.activeElement.blur();render();return}
+  if(f.id==='fUser'){if(!isSuper())return;const n=v('n'),un=v('u'),pw=f.elements.p.value,r=v('r'),msg=$('#umsg');
+    if(!n||!un||pw.length<6){msg.textContent='צריך שם, שם משתמש וסיסמה של 6 תווים לפחות';return}
+    umsg='יוצר חשבון…';msg.textContent=umsg;
+    createAccount(n,un,pw,r).then(em=>{umsg=esc('החשבון נוצר. שם משתמש לכניסה: '+unameOf(em));f.reset();render()},
+      e=>{umsg='<span class="err">'+esc(e.code==='auth/weak-password'?'הסיסמה חלשה מדי':e.code==='auth/invalid-email'?'שם משתמש לא תקין':(e.message||e.code||e))+'</span>';render()});return}
+  if(f.id==='fAdd'){const n=v('n'),r=parseFloat(v('r'));if(!n||!(r>=0))return;
+    updMeta(FP('workers',newId()),{name:n,rate:r,active:true,o:Date.now(),site:v('s')||OTHER});f.reset();document.activeElement&&document.activeElement.blur()}
+  if(f.id==='fAdv'){const a=parseFloat(v('a')),d=v('d');if(!(a>0)||!d)return;if(isLocked(d.slice(0,7))){warn('החודש הזה נעול – המקדמה לא נשמרה');return}
+    upd(['months',d.slice(0,7)],FP('adv',newId()),{w:v('w'),a,d,t:v('t')});U.month=d.slice(0,7);keepU();render()}
+  if(f.id==='fType'){const n=v('n'),p=parseFloat(v('p'));if(!n||!(p>=0))return;typesOpen=true;
+    updMeta(FP('types',newId()),{site:curSite(),name:n,price:p,active:true,o:Date.now()});f.reset();document.activeElement&&document.activeElement.blur()}
+});
+
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('main input'))t.dataset.orig=t.value});
+document.addEventListener('change',e=>{
+  const t=e.target,D=t.dataset;
+  if(D.pickday){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){U.day=t.value;keepU();t.blur();render()}return}
+  if(D.uname){const n=t.value.trim();if(n&&isSuper())setDoc(doc(db,'users',D.uname),{name:n},{merge:true}).catch(onWErr)}
+  if(D.urole){if(isSuper()&&!isOwnerEm(D.urole))setDoc(doc(db,'users',D.urole),{role:t.value},{merge:true}).catch(onWErr)}
+  const bad=m=>{warn(m);if(t.dataset.orig!==undefined)t.value=t.dataset.orig;render();};
+  if(D.rate){const r=parseFloat(t.value);if(r>=0)updMeta(FP('workers',D.rate,'rate'),r);else return bad('שכר לא תקין – לא נשמר')}
+  if(D.name){const n=t.value.trim();if(n)updMeta(FP('workers',D.name,'name'),n)}
+  if(D.wsite)updMeta(FP('workers',D.wsite,'site'),t.value);
+  if(D.defh){const v=parseFloat(t.value);if(v>0&&v<=24)updMeta(FP('defH'),v);else return bad('שעות ביום צריכות להיות בין 1 ל-24 – לא נשמר')}
+  if(D.tname){const n=t.value.trim();if(n)updMeta(FP('types',D.tname,'name'),n)}
+  if(D.tprice){const p=parseFloat(t.value);if(p>=0)updMeta(FP('types',D.tprice,'price'),p);else return bad('מחיר לא תקין – לא נשמר')}
+  if(D.hrs){const v=t.value.trim()===''?0:parseFloat(t.value);if(isNaN(v)||v<0||v>24)return bad('שעות צריכות להיות בין 0 ל-24 – לא נשמר');setAtt(D.hrs,v)}
+  if(D.qty){if(isLocked(U.day.slice(0,7)))return bad('החודש נעול');const tid=D.qty,q=t.value.trim()===''?0:parseFloat(t.value),sid=curSite(),ty=TY(tid);if(!ty)return;if(ty.hidden&&!dayProd(U.day,sid)[tid])return bad('המוצר מוסתר – לחץ "הצג" כדי לרשום לו');if(isNaN(q)||q<0||q>10000)return bad('כמות לא תקינה – לא נשמרה');
+    const e0=dayProd(U.day,sid)[tid];
+    updMonth(U.day,FP('prod',U.day,sid,tid),q?[q,e0?e0[1]:ty.price]:deleteField())}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)){U.tab=h;render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+addEventListener('focus',()=>render());
+setInterval(()=>{if(ds(new Date())!==TODAY)render()},60000);
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
