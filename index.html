@@ -194,7 +194,7 @@ const dLabel=s=>pd(s).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',m
 const dShort=s=>pd(s).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const FP=(...p)=>new FieldPath(...p);
-const APPV='25';
+const APPV='26';
 const OTHER='0';
 const toEmail=s=>{s=s.trim().toLowerCase();return s.includes('@')?s:s+'@example.com'};
 let TODAY=ds(new Date());
@@ -329,6 +329,7 @@ function applyCheckins(force){
           const e=att[id],addedByMark=e&&e[0]===(ah[id]!==undefined?ah[id]:defH());
           if(addedByMark)mp.push(FP('att',d,id),deleteField());
         }
+        if(v&&c.offo&&c.offo[id])ap.push(FP('offo',id),deleteField());
         ap.push(FP('applied',id),v?tok:false);keys.push(k);applying[k]=1;
       }
       if(!ap.length)continue;
@@ -420,7 +421,7 @@ function vToday(){
     const groups=[...sites().map(s=>[s.id,s.name]),[OTHER,otherName()]].map(([g,nm])=>[g,nm,a.filter(w=>gOf(w)===g)]).filter(g=>g[2].length);
     const row=w=>{const e=day[w.id],cur=e?e[0]:0;
       const wp=plOfSite(gOf(w)),wc=wp&&CHKS[wp.coll][U.day],pv=wc&&wc.present&&wc.present[w.id],byF=isF(pv);
-      return `<div class="row${cur?' on':''}"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(e?e[1]:w.rate)} לשעה${cur?' · '+money(cur*e[1]):''}${byF?' <span class="ftag">סומן ע״י האחראי</span>':''}${e&&pv===false&&wc&&wc.by?' <span class="ftag red">האחראי סימן שלא הגיע</span>':''}${w.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}</small></div><div class="seg" role="group" aria-label="שעות ${esc(w.name)}">${opts.map(([v,t])=>`<button data-a="att" data-w="${esc(w.id)}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}<label class="hrs"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-hrs="${esc(w.id)}" value="${cur||''}" placeholder="0" aria-label="שעות ${esc(w.name)}"><span>שעות</span></label></div></div>`};
+      return `<div class="row${cur?' on':''}"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(e?e[1]:w.rate)} לשעה${cur?' · '+money(cur*e[1]):''}${byF?' <span class="ftag">סומן ע״י האחראי</span>':''}${e&&pv===false&&wc&&wc.by&&!(wc.offo&&wc.offo[w.id])?' <span class="ftag red">האחראי סימן שלא הגיע</span>':''}${w.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}</small></div><div class="seg" role="group" aria-label="שעות ${esc(w.name)}">${opts.map(([v,t])=>`<button data-a="att" data-w="${esc(w.id)}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}<label class="hrs"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-hrs="${esc(w.id)}" value="${cur||''}" placeholder="0" aria-label="שעות ${esc(w.name)}"><span>שעות</span></label></div></div>`};
     const head=(g,nm)=>{
       if(g!==OTHER)return groups.length>1?`<h3 class="sec">${esc(nm)}</h3>`:'';
       if(renOther)return `<form id="fOther" class="inline grp"><input name="n" value="${esc(nm)}" maxlength="40" required aria-label="שם המקום" style="flex:1 1 160px"><button class="pri">שמור</button><button type="button" data-a="renOtherX">ביטול</button></form>`;
@@ -751,8 +752,9 @@ function attWrite(day,list){
     const w=W(id),cur=dayAtt(day)[id],dsite=val?String(val[2]):(cur?String(cur[2]):wsite(w)),p=plOfSite(dsite);
     if(!w||!p)continue;
     const ck=(CHKS[p.coll][day]&&CHKS[p.coll][day].present)||{},cp=cps[p.coll]||(cps[p.coll]=[]);
-    if(val){if(!ck[id])cp.push(FP('present',id),'a',FP('applied',id),'a',FP('appliedH',id),val[0])}
-    else if(ck[id])cp.push(FP('present',id),false,FP('applied',id),false);
+    // offo = removed by the office (not by the foreman), so no "the foreman cancelled" tag
+    if(val){if(!ck[id]){cp.push(FP('present',id),'a',FP('applied',id),'a',FP('appliedH',id),val[0]);if((CHKS[p.coll][day]||{}).offo&&CHKS[p.coll][day].offo[id])cp.push(FP('offo',id),deleteField())}}
+    else if(ck[id])cp.push(FP('present',id),false,FP('applied',id),false,FP('offo',id),true);
   }
   if(!mp.length)return;
   const b=writeBatch(db);
