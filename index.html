@@ -107,7 +107,7 @@ td.pay{font-weight:700}
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
 .login{max-width:440px;margin:24px auto 0}
 .login form.card{grid-template-columns:1fr}
-.err{color:var(--red);font-weight:600}
+.err{color:var(--red);font-weight:600}.ok{color:var(--ink);font-weight:600}
 .fm{display:grid;gap:10px}
 .fm button.w{min-height:72px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:700 20px/1.2 Rubik,Assistant,sans-serif;text-align:start}
 .fm button.w span{font:600 16px Assistant,sans-serif;color:var(--mut)}
@@ -176,7 +176,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 import {firebaseConfig,allowedNote,names,foremen,owners,superAdmin} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDocs,onSnapshot,writeBatch,FieldPath,deleteField,setDoc,query,where,documentId} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDocs,getDocsFromServer,onSnapshot,writeBatch,FieldPath,deleteField,setDoc,query,where,documentId} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,12 +193,12 @@ const dLabel=s=>pd(s).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',m
 const dShort=s=>pd(s).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const FP=(...p)=>new FieldPath(...p);
-const APPV='24';
+const APPV='25';
 const OTHER='0';
 const toEmail=s=>{s=s.trim().toLowerCase();return s.includes('@')?s:s+'@example.com'};
 let TODAY=ds(new Date());
 const stat=t=>{$('#st').textContent=t};
-let warnT=0,warnUntil=0;const warn=(t,ms=6000)=>{const el=$('#st');el.innerHTML='<span class="err">'+esc(t)+'</span>';warnUntil=Date.now()+ms;clearTimeout(warnT);warnT=setTimeout(()=>{warnUntil=0;syncStat()},ms)};
+let warnT=0,warnUntil=0;const warn=(t,ms=6000,cls='err')=>{const el=$('#st');el.innerHTML='<span class="'+cls+'">'+esc(t)+'</span>';warnUntil=Date.now()+ms;clearTimeout(warnT);warnT=setTimeout(()=>{warnUntil=0;syncStat()},ms)};
 
 if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){
   stat('');$('#v-login').hidden=false;
@@ -419,7 +419,7 @@ function vToday(){
     const groups=[...sites().map(s=>[s.id,s.name]),[OTHER,otherName()]].map(([g,nm])=>[g,nm,a.filter(w=>gOf(w)===g)]).filter(g=>g[2].length);
     const row=w=>{const e=day[w.id],cur=e?e[0]:0;
       const wp=plOfSite(gOf(w)),wc=wp&&CHKS[wp.coll][U.day],pv=wc&&wc.present&&wc.present[w.id],byF=isF(pv);
-      return `<div class="row${cur?' on':''}"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(e?e[1]:w.rate)} לשעה${cur?' · '+money(cur*e[1]):''}${byF?' <span class="ftag">סומן ע״י האחראי</span>':''}${w.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}</small></div><div class="seg" role="group" aria-label="שעות ${esc(w.name)}">${opts.map(([v,t])=>`<button data-a="att" data-w="${esc(w.id)}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}<label class="hrs"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-hrs="${esc(w.id)}" value="${cur||''}" placeholder="0" aria-label="שעות ${esc(w.name)}"><span>שעות</span></label></div></div>`};
+      return `<div class="row${cur?' on':''}"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(e?e[1]:w.rate)} לשעה${cur?' · '+money(cur*e[1]):''}${byF?' <span class="ftag">סומן ע״י האחראי</span>':''}${e&&pv===false&&wc&&wc.by?' <span class="ftag">האחראי סימן שלא הגיע</span>':''}${w.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}</small></div><div class="seg" role="group" aria-label="שעות ${esc(w.name)}">${opts.map(([v,t])=>`<button data-a="att" data-w="${esc(w.id)}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}<label class="hrs"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-hrs="${esc(w.id)}" value="${cur||''}" placeholder="0" aria-label="שעות ${esc(w.name)}"><span>שעות</span></label></div></div>`};
     const head=(g,nm)=>{
       if(g!==OTHER)return groups.length>1?`<h3 class="sec">${esc(nm)}</h3>`:'';
       if(renOther)return `<form id="fOther" class="inline grp"><input name="n" value="${esc(nm)}" maxlength="40" required aria-label="שם המקום" style="flex:1 1 160px"><button class="pri">שמור</button><button type="button" data-a="renOtherX">ביטול</button></form>`;
@@ -474,9 +474,10 @@ function vWorkers(){
   $('#v-workers').innerHTML=h;
 }
 
+const ADVF={w:'',a:'',d:'',t:''};
 function vAdv(){
-  const a=active();
-  let h=a.length?`<form class="card" id="fAdv"><h2>רישום מקדמה</h2><label>עובד<select name="w">${a.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}</select></label><label>סכום (₪)<input name="a" type="number" inputmode="decimal" min="1" step="any" required></label><label>תאריך<input name="d" type="date" value="${TODAY}" required></label><label>הערה<input name="t" autocomplete="off"></label><button class="pri">שמור מקדמה</button></form>`
+  const a=active();if(!ADVF.d)ADVF.d=TODAY;
+  let h=a.length?`<form class="card" id="fAdv"><h2>רישום מקדמה</h2><label>עובד<select name="w">${a.map(w=>`<option value="${esc(w.id)}"${w.id===ADVF.w?' selected':''}>${esc(w.name)}</option>`).join('')}</select></label><label>סכום (₪)<input name="a" type="number" inputmode="decimal" min="1" step="any" required value="${esc(ADVF.a)}"></label><label>תאריך<input name="d" type="date" value="${esc(ADVF.d)}" required></label><label>הערה<input name="t" autocomplete="off" value="${esc(ADVF.t)}"></label><button class="pri">שמור מקדמה</button></form>`
     :`<div class="card empty"><p>קודם צריך להוסיף עובדים.</p><button class="pri" data-a="tab" data-t="workers">לרשימת העובדים</button></div>`;
   const md=M[U.month]||{};
   const list=Object.entries(md.adv||{}).map(([id,x])=>({id,...x})).sort((x,y)=>y.d.localeCompare(x.d));
@@ -568,8 +569,11 @@ document.addEventListener('pointercancel',e=>{if(DRAG&&e.pointerId===DRAG.pid)dr
 document.addEventListener('touchmove',e=>{if(DRAG)e.preventDefault()},{passive:false});
 const typingIn=()=>{const ae=document.activeElement;return !!(ae&&ae.matches&&ae.matches('main input:not([type=file]):not([data-pickday]), main select, main textarea')&&!ae.closest('#fLogin'))};
 document.addEventListener('focusout',()=>setTimeout(()=>{if(renderPending&&!typingIn())render()},60));
+let dayBusy=false;
 function checkDay(){
-  const t=ds(new Date());if(t===TODAY)return false;
+  const t=ds(new Date());if(t===TODAY||dayBusy)return false;
+  // finish what is being typed first, so it is saved to the day it was typed for
+  if(typingIn()){dayBusy=true;try{document.activeElement.blur()}finally{dayBusy=false}}
   const old=TODAY;TODAY=t;
   if(U.day===old)U.day=t;
   if(U.month===old.slice(0,7))U.month=t.slice(0,7);
@@ -755,21 +759,48 @@ function setAtt(id,v){
 }
 
 /* ---------- backup / import ---------- */
-function download(name,text){
-  const blob=new Blob([text],{type:'application/json'}),a=document.createElement('a');
+function download(name,text,type='application/json'){
+  const blob=new Blob([text],{type}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
 }
+// a simple file a person can read: each day, under it each place, under it the workers and their hours
+function readableAtt(months){
+  const DN=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
+  const order=[...sitesAll().map(s=>s.id),OTHER];
+  const days=[];
+  for(const m of Object.keys(months).sort()){const att=(months[m]&&months[m].att)||{};for(const d of Object.keys(att).sort())if(Object.keys(att[d]||{}).length)days.push([d,att[d]])}
+  const line='='.repeat(30);
+  let out='\uFEFFנוכחות עובדים\nהופק ב-'+TODAY.split('-').reverse().join('.')+'\n';
+  if(!days.length)out+='\nאין עדיין ימים עם נוכחות.\n';
+  for(const [d,att] of days){
+    const [y,mo,da]=d.split('-'),wd=new Date(+y,+mo-1,+da).getDay();
+    out+=`\n${line}\n${DN[wd]}, ${+da}.${+mo}.${y}\n${line}\n`;
+    const groups={};
+    for(const id in att){const e=att[id];if(!e||!(e[0]>0))continue;const w=W(id);
+      const g=e[2]!==undefined&&e[2]!==null?(SI(String(e[2]))?String(e[2]):OTHER):(w?gOfW(w):OTHER);
+      (groups[g]=groups[g]||[]).push({n:w?w.name:'עובד שנמחק',o:w?(w.o||0):1e9,h:e[0]})}
+    const gs=Object.keys(groups).sort((a,b)=>{const i=order.indexOf(a),j=order.indexOf(b);return (i<0?1e9:i)-(j<0?1e9:j)});
+    gs.forEach((g,i)=>{out+=(i?'\n':'')+siteName(g)+'\n';groups[g].sort((a,b)=>a.o-b.o).forEach(x=>{out+=`  ${x.n} – ${dd(x.h)} ${x.h===1?'שעה':'שעות'}\n`})});
+  }
+  return out;
+}
 async function backup(){
-  const msg=$('#bkmsg');msg.textContent='מכין גיבוי…';
+  const msg=$('#bkmsg');
+  if(!navigator.onLine){msg.textContent='גיבוי צריך חיבור לאינטרנט – לא נוצר קובץ.';return}
+  if(pending){msg.textContent='יש שינויים שעוד לא נשמרו – חכה שיופיע "מסונכרן" ונסה שוב.';return}
+  msg.textContent='מכין גיבוי…';
   try{
-    const snap=await getDocs(collection(db,'months')),months={};
+    const snap=await getDocsFromServer(collection(db,'months')),months={};
     snap.forEach(d=>{months[d.id]=d.data()});
-    const us=await getDocs(collection(db,'users')),users={};us.forEach(d=>{users[d.id]=d.data()});
+    const us=await getDocsFromServer(collection(db,'users')),users={};us.forEach(d=>{users[d.id]=d.data()});
     const name='yoman-ovdim-'+TODAY+'.json';
     download(name,JSON.stringify({format:'yoman-fb-1',at:new Date().toISOString(),meta:META,months,users}));
-    msg.textContent='הגיבוי ירד: '+name;
-  }catch(e){msg.textContent='הגיבוי נכשל: '+(e.code||e.message||e)}
+    const name2='נוכחות-'+TODAY+'.txt',txt=readableAtt(months),dl2=()=>download(name2,txt,'text/plain;charset=utf-8');
+    msg.innerHTML=`הגיבוי ירד: ${esc(name)}<br>קובץ לקריאה: ${esc(name2)} – <button class="link" type="button" id="bk2">אם לא ירד, לחץ כאן</button>`;
+    $('#bk2').onclick=dl2;
+    setTimeout(dl2,700);
+  }catch(e){msg.textContent=e&&e.code==='unavailable'?'אין חיבור לשרת – הגיבוי לא נוצר. נסה שוב כשיש אינטרנט.':'הגיבוי נכשל: '+(e.code||e.message||e)}
 }
 // converts a backup of the old (Claude) app, version 1-3, to {meta, months}
 function fromOld(S){
@@ -835,8 +866,9 @@ document.addEventListener('click',e=>{
     case 'allfull':{const H=defH(),d=dayAtt(U.day);
       const skip=w=>{const p=plOfSite(gOfW(w)),c=p&&CHKS[p.coll][U.day],ck=c&&c.present;return !!(ck&&Object.values(ck).some(isF)&&!ck[w.id])};
       const list=active().filter(w=>!d[w.id]&&!skip(w)).map(w=>[w.id,[H,w.rate,gOfW(w)]]);
-      if(!list.length){warn('כולם כבר מסומנים. אפשר לשנות כל עובד בנפרד.');return}
-      attWrite(U.day,list);return}
+      const sk=active().filter(w=>!d[w.id]&&skip(w)).length,nw=n=>n===1?'עובד אחד':n+' עובדים',skt=sk?`${nw(sk)} לא נוספו כי האחראי לא סימן שהם הגיעו.`:'';
+      if(!list.length){warn(skt||'כולם כבר מסומנים. אפשר לשנות כל עובד בנפרד.',8000,'ok');return}
+      attWrite(U.day,list);warn(`נוסף יום עבודה ל${list.length===1?'עובד אחד':'-'+list.length+' עובדים'}.`+(skt?' '+skt:''),8000,'ok');return}
     case 'pcopy':{if(isLocked(U.day.slice(0,7))){warn('החודש נעול');return}const sid=curSite();let p=null,d=U.day;
       for(let i=0;i<31&&!p;i++){d=addD(d,-1);const x=dayProd(d,sid);if(Object.keys(x).length)p=x}
       if(!p){stat('לא נמצא יום קודם עם יציקות');return}
@@ -897,12 +929,15 @@ document.addEventListener('submit',e=>{
   if(f.id==='fAdd'){const n=v('n'),r=parseFloat(v('r'));if(!n||!(r>=0))return;
     updMeta(FP('workers',newId()),{name:n,rate:r,active:true,o:Date.now(),site:v('s')||OTHER});f.reset();document.activeElement&&document.activeElement.blur()}
   if(f.id==='fAdv'){const a=parseFloat(v('a')),d=v('d');if(!(a>0)||!d)return;if(isLocked(d.slice(0,7))){warn('החודש הזה נעול – המקדמה לא נשמרה');return}
-    upd(['months',d.slice(0,7)],FP('adv',newId()),{w:v('w'),a,d,t:v('t')});U.month=d.slice(0,7);keepU();render()}
+    upd(['months',d.slice(0,7)],FP('adv',newId()),{w:v('w'),a,d,t:v('t')});U.month=d.slice(0,7);keepU();ADVF.a='';ADVF.t='';document.activeElement&&document.activeElement.blur();render()}
   if(f.id==='fType'){const n=v('n'),p=parseFloat(v('p'));if(!n||!(p>=0))return;typesOpen=true;
     updMeta(FP('types',newId()),{site:curSite(),name:n,price:p,active:true,o:Date.now()});f.reset();document.activeElement&&document.activeElement.blur()}
 });
 
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('main input'))t.dataset.orig=t.value});
+// remember the advance form while it is filled, so a refresh from another phone does not reset it
+document.addEventListener('input',e=>{const t=e.target;if(t.form&&t.form.id==='fAdv'&&t.name in ADVF)ADVF[t.name]=t.value},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.form&&t.form.id==='fAdv'&&t.name in ADVF)ADVF[t.name]=t.value},true);
 document.addEventListener('change',e=>{
   const t=e.target,D=t.dataset;
   if(D.pickday){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){U.day=t.value;keepU();t.blur();render()}return}
@@ -911,7 +946,8 @@ document.addEventListener('change',e=>{
   const bad=m=>{warn(m);if(t.dataset.orig!==undefined)t.value=t.dataset.orig;render();};
   if(D.rate){const r=parseFloat(t.value);if(r>=0)updMeta(FP('workers',D.rate,'rate'),r);else return bad('שכר לא תקין – לא נשמר')}
   if(D.name){const n=t.value.trim();if(n)updMeta(FP('workers',D.name,'name'),n)}
-  if(D.wsite)updMeta(FP('workers',D.wsite,'site'),t.value);
+  if(D.wsite){const w=W(D.wsite),e=w&&dayAtt(TODAY)[w.id];updMeta(FP('workers',D.wsite,'site'),t.value);
+    if(e&&e[2]!==undefined&&String(e[2])!==t.value)warn(`שים לב: ל${w.name} כבר רשומות היום שעות ב${siteName(String(e[2]))}. השעות של היום נשארות שם. אצל האחראי של ${siteName(t.value)} הוא יופיע היום כלא מסומן – זה תקין, השכר לא נספר פעמיים.`,12000)}
   if(D.defh){const v=parseFloat(t.value);if(v>0&&v<=24)updMeta(FP('defH'),v);else return bad('שעות ביום צריכות להיות בין 1 ל-24 – לא נשמר')}
   if(D.tname){const n=t.value.trim();if(n)updMeta(FP('types',D.tname,'name'),n)}
   if(D.tprice){const p=parseFloat(t.value);if(p>=0)updMeta(FP('types',D.tprice,'price'),p);else return bad('מחיר לא תקין – לא נשמר')}
