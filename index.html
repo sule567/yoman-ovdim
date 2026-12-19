@@ -114,7 +114,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 .fm button.w[aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
 .fm button.w[aria-pressed=true] span{color:inherit}
 .ftag{display:inline-block;background:var(--y);color:#1b1c1f;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
-.ftag.gone{background:var(--line);color:var(--ink)}
+.ftag.gone{background:var(--line);color:var(--ink)}.ftag.red{background:var(--red);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}.mbox{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;max-width:380px;width:100%;font-size:17px;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.25)}.mbox p{margin:0 0 18px}.mbtns{display:flex;gap:10px}.mbtns button{flex:1}
 .grp{margin-top:8px}.grp h3.sec{margin:0}
 .lockb{min-height:34px;width:38px;padding:0;border-radius:8px;vertical-align:middle;display:inline-grid;place-items:center;color:var(--mut)}
 .lockb.on{background:var(--dark);color:var(--y);border-color:var(--dark)}
@@ -419,7 +420,7 @@ function vToday(){
     const groups=[...sites().map(s=>[s.id,s.name]),[OTHER,otherName()]].map(([g,nm])=>[g,nm,a.filter(w=>gOf(w)===g)]).filter(g=>g[2].length);
     const row=w=>{const e=day[w.id],cur=e?e[0]:0;
       const wp=plOfSite(gOf(w)),wc=wp&&CHKS[wp.coll][U.day],pv=wc&&wc.present&&wc.present[w.id],byF=isF(pv);
-      return `<div class="row${cur?' on':''}"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(e?e[1]:w.rate)} לשעה${cur?' · '+money(cur*e[1]):''}${byF?' <span class="ftag">סומן ע״י האחראי</span>':''}${e&&pv===false&&wc&&wc.by?' <span class="ftag">האחראי סימן שלא הגיע</span>':''}${w.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}</small></div><div class="seg" role="group" aria-label="שעות ${esc(w.name)}">${opts.map(([v,t])=>`<button data-a="att" data-w="${esc(w.id)}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}<label class="hrs"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-hrs="${esc(w.id)}" value="${cur||''}" placeholder="0" aria-label="שעות ${esc(w.name)}"><span>שעות</span></label></div></div>`};
+      return `<div class="row${cur?' on':''}"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(e?e[1]:w.rate)} לשעה${cur?' · '+money(cur*e[1]):''}${byF?' <span class="ftag">סומן ע״י האחראי</span>':''}${e&&pv===false&&wc&&wc.by?' <span class="ftag red">האחראי סימן שלא הגיע</span>':''}${w.active===false?' <span class="ftag gone">הוסר מהרשימה</span>':''}</small></div><div class="seg" role="group" aria-label="שעות ${esc(w.name)}">${opts.map(([v,t])=>`<button data-a="att" data-w="${esc(w.id)}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}<label class="hrs"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-hrs="${esc(w.id)}" value="${cur||''}" placeholder="0" aria-label="שעות ${esc(w.name)}"><span>שעות</span></label></div></div>`};
     const head=(g,nm)=>{
       if(g!==OTHER)return groups.length>1?`<h3 class="sec">${esc(nm)}</h3>`:'';
       if(renOther)return `<form id="fOther" class="inline grp"><input name="n" value="${esc(nm)}" maxlength="40" required aria-label="שם המקום" style="flex:1 1 160px"><button class="pri">שמור</button><button type="button" data-a="renOtherX">ביטול</button></form>`;
@@ -519,6 +520,13 @@ function vMonth(){
   $('#v-month').innerHTML=h;
 }
 
+// a dialog in the middle of the screen; resolves with the value of the pressed button
+function ask(html,btns){return new Promise(res=>{
+  const o=document.createElement('div');o.className='modal';
+  o.innerHTML=`<div class="mbox" role="alertdialog" aria-modal="true"><p>${html}</p><div class="mbtns"></div></div>`;
+  for(const [t,v,pri] of btns){const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=()=>{o.remove();res(v)};o.querySelector('.mbtns').appendChild(b)}
+  document.body.appendChild(o);const f=o.querySelector('button.pri')||o.querySelector('button');f&&f.focus();
+})}
 let renderPending=false,renOther=false,DRAG=null;
 // drag a product row by its ⋮⋮ handle to change the order (works with mouse and touch)
 function dragStart(e,hd){
@@ -866,9 +874,9 @@ document.addEventListener('click',e=>{
     case 'allfull':{const H=defH(),d=dayAtt(U.day);
       const skip=w=>{const p=plOfSite(gOfW(w)),c=p&&CHKS[p.coll][U.day],ck=c&&c.present;return !!(ck&&Object.values(ck).some(isF)&&!ck[w.id])};
       const list=active().filter(w=>!d[w.id]&&!skip(w)).map(w=>[w.id,[H,w.rate,gOfW(w)]]);
-      const sk=active().filter(w=>!d[w.id]&&skip(w)).length,nw=n=>n===1?'עובד אחד':n+' עובדים',skt=sk?`${nw(sk)} לא נוספו כי האחראי לא סימן שהם הגיעו.`:'';
-      if(!list.length){warn(skt||'כולם כבר מסומנים. אפשר לשנות כל עובד בנפרד.',8000,'ok');return}
-      attWrite(U.day,list);warn(`נוסף יום עבודה ל${list.length===1?'עובד אחד':'-'+list.length+' עובדים'}.`+(skt?' '+skt:''),8000,'ok');return}
+      const sk=active().filter(w=>!d[w.id]&&skip(w)).length,skt=sk===1?'עובד אחד לא נוסף כי האחראי לא סימן שהוא הגיע.':sk?`${sk} עובדים לא נוספו כי האחראי לא סימן שהם הגיעו.`:'';
+      if(!list.length){ask(esc(skt||'כולם כבר מסומנים. אפשר לשנות כל עובד בנפרד.'),[['אישור',1,1]]);return}
+      attWrite(U.day,list);ask(esc(`נוסף יום עבודה ל${list.length===1?'עובד אחד':'-'+list.length+' עובדים'}.`)+(skt?'<br>'+esc(skt):''),[['אישור',1,1]]);return}
     case 'pcopy':{if(isLocked(U.day.slice(0,7))){warn('החודש נעול');return}const sid=curSite();let p=null,d=U.day;
       for(let i=0;i<31&&!p;i++){d=addD(d,-1);const x=dayProd(d,sid);if(Object.keys(x).length)p=x}
       if(!p){stat('לא נמצא יום קודם עם יציקות');return}
@@ -946,8 +954,13 @@ document.addEventListener('change',e=>{
   const bad=m=>{warn(m);if(t.dataset.orig!==undefined)t.value=t.dataset.orig;render();};
   if(D.rate){const r=parseFloat(t.value);if(r>=0)updMeta(FP('workers',D.rate,'rate'),r);else return bad('שכר לא תקין – לא נשמר')}
   if(D.name){const n=t.value.trim();if(n)updMeta(FP('workers',D.name,'name'),n)}
-  if(D.wsite){const w=W(D.wsite),e=w&&dayAtt(TODAY)[w.id];updMeta(FP('workers',D.wsite,'site'),t.value);
-    if(e&&e[2]!==undefined&&String(e[2])!==t.value)warn(`שים לב: ל${w.name} כבר רשומות היום שעות ב${siteName(String(e[2]))}. השעות של היום נשארות שם. אצל האחראי של ${siteName(t.value)} הוא יופיע היום כלא מסומן – זה תקין, השכר לא נספר פעמיים.`,12000)}
+  if(D.wsite){const id=D.wsite,w=W(id),e=w&&dayAtt(TODAY)[w.id],nv=t.value;
+    if(e&&e[2]!==undefined&&e[2]!==null&&String(e[2])!==nv){
+      t.value=wsite(w);t.blur();
+      const from=esc(siteName(String(e[2]))),to=esc(siteName(nv));
+      ask(`ל${esc(w.name)} כבר רשומות היום שעות ב${from}.<br>השעות של היום יישארו ב${from}, ומהיום הוא יופיע אצל האחראי של ${to}.<br><br>להעביר אותו ל${to}?`,[['אישור',true,1],['ביטול',false]])
+        .then(ok=>{if(ok)updMeta(FP('workers',id,'site'),nv);else render()});
+    }else updMeta(FP('workers',id,'site'),nv)}
   if(D.defh){const v=parseFloat(t.value);if(v>0&&v<=24)updMeta(FP('defH'),v);else return bad('שעות ביום צריכות להיות בין 1 ל-24 – לא נשמר')}
   if(D.tname){const n=t.value.trim();if(n)updMeta(FP('types',D.tname,'name'),n)}
   if(D.tprice){const p=parseFloat(t.value);if(p>=0)updMeta(FP('types',D.tprice,'price'),p);else return bad('מחיר לא תקין – לא נשמר')}
