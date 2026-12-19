@@ -107,7 +107,7 @@ td.pay{font-weight:700}
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
 .login{max-width:440px;margin:24px auto 0}
 .login form.card{grid-template-columns:1fr}
-.err{color:var(--red);font-weight:600}.ok{color:var(--ink);font-weight:600}
+.err{color:var(--red);font-weight:600}.ok{color:var(--ink);font-weight:600}.rdf{display:flex;gap:8px;flex-wrap:wrap}.rdf label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.rdf select{min-width:130px}
 .fm{display:grid;gap:10px}
 .fm button.w{min-height:72px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:700 20px/1.2 Rubik,Assistant,sans-serif;text-align:start}
 .fm button.w span{font:600 16px Assistant,sans-serif;color:var(--mut)}
@@ -194,7 +194,7 @@ const dLabel=s=>pd(s).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',m
 const dShort=s=>pd(s).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const FP=(...p)=>new FieldPath(...p);
-const APPV='26';
+const APPV='27';
 const OTHER='0';
 const toEmail=s=>{s=s.trim().toLowerCase();return s.includes('@')?s:s+'@example.com'};
 let TODAY=ds(new Date());
@@ -471,12 +471,17 @@ function vWorkers(){
   if(arch.length){
     h+=`<details><summary>עובדים שהוסרו (${arch.length})</summary><div class="list">${arch.map(w=>`<div class="row"><div class="who"><b>${esc(w.name)}</b><small>${rmoney(w.rate)} לשעה</small></div><button data-a="unarch" data-w="${esc(w.id)}">החזר לרשימה</button></div>`).join('')}</div></details>`;
   }
-  h+=`<div class="row"><div class="who"><b>גיבוי נתונים</b><small>מוריד קובץ עם כל הנתונים. מומלץ פעם בחודש.</small></div><button class="pri" data-a="backup">הורד גיבוי</button></div><p class="note" id="bkmsg"></p>`;
+  {const ms=[],cur=TODAY.slice(0,7);let [y,mo]=cur.split('-').map(Number);for(let i=0;i<72;i++){ms.push(`${y}-${String(mo).padStart(2,'0')}`);if(--mo<1){mo=12;y--}}
+   if(!RDF.f)RDF.f=cur;if(!RDF.t)RDF.t=cur;
+   const opts=v=>ms.map(m=>`<option value="${m}"${m===v?' selected':''}>${esc(mLabel(m))}</option>`).join('');
+   h+=`<div class="row"><div class="who"><b>גיבוי נתונים</b><small>מוריד קובץ עם כל הנתונים, וגם קובץ נוכחות לקריאה. מומלץ פעם בחודש.</small></div><button class="pri" data-a="backup">הורד גיבוי</button></div>
+   <div class="row"><div class="who"><b>קובץ הנוכחות לקריאה</b><small>אילו חודשים להכניס אליו (הגיבוי עצמו תמיד כולל הכול)</small></div>
+   <div class="rdf"><label>מחודש<select data-rdf="f">${opts(RDF.f)}</select></label><label>עד חודש<select data-rdf="t">${opts(RDF.t)}</select></label></div></div><p class="note" id="bkmsg"></p>`;}
   h+=`<div class="row"><div class="who"><b>מחובר</b><small dir="ltr" style="text-align:end">${esc(user?user.email:'')}</small></div><button data-a="logout">יציאה</button></div><p class="note">גרסה ${APPV}</p>`;
   $('#v-workers').innerHTML=h;
 }
 
-const ADVF={w:'',a:'',d:'',t:''};
+const ADVF={w:'',a:'',d:'',t:''};const RDF={f:'',t:''};
 function vAdv(){
   const a=active();if(!ADVF.d)ADVF.d=TODAY;
   let h=a.length?`<form class="card" id="fAdv"><h2>רישום מקדמה</h2><label>עובד<select name="w">${a.map(w=>`<option value="${esc(w.id)}"${w.id===ADVF.w?' selected':''}>${esc(w.name)}</option>`).join('')}</select></label><label>סכום (₪)<input name="a" type="number" inputmode="decimal" min="1" step="any" required value="${esc(ADVF.a)}"></label><label>תאריך<input name="d" type="date" value="${esc(ADVF.d)}" required></label><label>הערה<input name="t" autocomplete="off" value="${esc(ADVF.t)}"></label><button class="pri">שמור מקדמה</button></form>`
@@ -775,14 +780,15 @@ function download(name,text,type='application/json'){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
 }
 // a simple file a person can read: each day, under it each place, under it the workers and their hours
-function readableAtt(months){
+function readableAtt(months,from,to){
   const DN=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
   const order=[...sitesAll().map(s=>s.id),OTHER];
   const days=[];
-  for(const m of Object.keys(months).sort()){const att=(months[m]&&months[m].att)||{};for(const d of Object.keys(att).sort())if(Object.keys(att[d]||{}).length)days.push([d,att[d]])}
+  for(const m of Object.keys(months).sort()){if((from&&m<from)||(to&&m>to))continue;const att=(months[m]&&months[m].att)||{};for(const d of Object.keys(att).sort())if(Object.keys(att[d]||{}).length)days.push([d,att[d]])}
   const line='='.repeat(30);
   let out='\uFEFFנוכחות עובדים\nהופק ב-'+TODAY.split('-').reverse().join('.')+'\n';
-  if(!days.length)out+='\nאין עדיין ימים עם נוכחות.\n';
+  if(from)out+=(from===to?mLabel(from):mLabel(from)+' – '+mLabel(to))+'\n';
+  if(!days.length)out+='\nאין ימים עם נוכחות בחודשים האלה.\n';
   for(const [d,att] of days){
     const [y,mo,da]=d.split('-'),wd=new Date(+y,+mo-1,+da).getDay();
     out+=`\n${line}\n${DN[wd]}, ${+da}.${+mo}.${y}\n${line}\n`;
@@ -806,7 +812,8 @@ async function backup(){
     const us=await getDocsFromServer(collection(db,'users')),users={};us.forEach(d=>{users[d.id]=d.data()});
     const name='yoman-ovdim-'+TODAY+'.json';
     download(name,JSON.stringify({format:'yoman-fb-1',at:new Date().toISOString(),meta:META,months,users}));
-    const name2='נוכחות-'+TODAY+'.txt',txt=readableAtt(months),dl2=()=>download(name2,txt,'text/plain;charset=utf-8');
+    let f=RDF.f||TODAY.slice(0,7),tt=RDF.t||f;if(f>tt)[f,tt]=[tt,f];
+    const name2='נוכחות-'+(f===tt?f:f+'-עד-'+tt)+'.txt',txt=readableAtt(months,f,tt),dl2=()=>download(name2,txt,'text/plain;charset=utf-8');
     msg.innerHTML=`הגיבוי ירד: ${esc(name)}<br>קובץ לקריאה: ${esc(name2)} – <button class="link" type="button" id="bk2">אם לא ירד, לחץ כאן</button>`;
     $('#bk2').onclick=dl2;
     setTimeout(dl2,700);
@@ -951,6 +958,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.form&&t.form.id==='
 document.addEventListener('change',e=>{
   const t=e.target,D=t.dataset;
   if(D.pickday){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){U.day=t.value;keepU();t.blur();render()}return}
+  if(D.rdf){RDF[D.rdf]=t.value;return}
   if(D.uname){const n=t.value.trim();if(n&&isSuper())setDoc(doc(db,'users',D.uname),{name:n},{merge:true}).catch(onWErr)}
   if(D.urole){if(isSuper()&&!isOwnerEm(D.urole))setDoc(doc(db,'users',D.urole),{role:t.value},{merge:true}).catch(onWErr)}
   const bad=m=>{warn(m);if(t.dataset.orig!==undefined)t.value=t.dataset.orig;render();};
